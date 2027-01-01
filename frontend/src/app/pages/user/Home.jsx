@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { sortCatalog } from "../../../data/catalog";
+import { getAllReservations } from "../../../data/reservas";
 import { motion } from "framer-motion";
 import { Header } from "../../components/layout/Header";
 import { ProductCarousel } from "../../components/product/ProductCarousel";
@@ -14,6 +17,12 @@ const featuredProducts = products.filter(
 );
 
 export default function Home() {
+  const [order, setOrder] = useState("relevance");
+  const sortedProducts = sortCatalog(
+    products,
+    order,
+    order === "popular" ? getAllReservations() : [],
+  );
   const isLoggedIn = isAuthenticated();
   const currentUser = getCurrentUser();
 
@@ -61,19 +70,19 @@ export default function Home() {
               </span>
               <select
                 aria-label="Ordenar produtos"
+                value={order}
+                onChange={(event) => setOrder(event.target.value)}
                 className="px-4 py-2 border-2 border-border rounded-lg bg-background focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all cursor-pointer hover:border-primary/50 w-full sm:w-auto"
               >
-                <option>Relevância</option>
-                <option>Menor preço</option>
-                <option>Maior preço</option>
-                <option>Mais vendidos</option>
-                <option>Novidades</option>
+                <option value="relevance">Relevância</option>
+                <option value="popular">Mais vendidos</option>
+                <option value="newest">Novidades</option>
               </select>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {products.map((product, index) => (
+            {sortedProducts.map((product, index) => (
               <motion.div
                 key={product.id}
                 initial={{ opacity: 0, y: 20 }}

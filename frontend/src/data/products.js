@@ -9,6 +9,7 @@ export const mapBackendProductToUi = (product) => {
   return {
     id: product._id,
     name: product.nome,
+    createdAt: product.created_at,
     description: product.descricao,
     price: product.valor_final ?? product.valor,
     originalPrice: product.valor,
