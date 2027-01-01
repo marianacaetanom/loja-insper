@@ -1,3 +1,4 @@
+import { PrivacyCard } from "../../components/auth/PrivacyCard";
 import { NameFields } from "../../components/auth/NameFields";
 import { updateLocalName } from "../../../data/localAccounts";
 import { ProductImage } from "../../components/product/ProductImage";
@@ -49,11 +50,11 @@ export default function Perfil() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-muted/50">
       <Header isLoggedIn={isLoggedIn} userName={currentUser?.nome ?? ""} />
 
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="mb-8">
+      <main className="grid grid-cols-1 content-center max-w-2xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        <div className="mb-5">
           <div className="flex items-center gap-4 mb-2">
             <div className="w-16 h-16 bg-primary rounded-full flex items-center justify-center">
               <User className="w-8 h-8 text-white" />
@@ -69,9 +70,9 @@ export default function Perfil() {
           </div>
         </div>
 
-        <div className="grid lg:grid-cols-2 gap-6 mb-8">
-          <Card className="p-6">
-            <div className="flex flex-wrap gap-3 items-center justify-between mb-6">
+        <div className="grid gap-4">
+          <Card className="p-4 sm:p-5">
+            <div className="flex flex-wrap gap-3 items-center justify-between mb-4">
               <h2 className="text-xl font-bold text-foreground">
                 Informações Pessoais
               </h2>
@@ -122,8 +123,10 @@ export default function Perfil() {
             </form>
           </Card>
 
-          <Card className="p-6">
-            <div className="flex flex-wrap gap-3 items-center justify-between mb-6">
+          <PrivacyCard />
+
+          <Card className="p-4 sm:p-5">
+            <div className="flex flex-wrap gap-3 items-center justify-between mb-4">
               <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
                 <Calendar className="w-5 h-5" />
                 Próximas Retiradas

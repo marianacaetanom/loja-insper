@@ -40,7 +40,6 @@ def criar_reserva(db, user_id, produto_id, data_str):
             "data_reserva": datetime.now(UTC).replace(tzinfo=None),
             "data_retirada": data_retirada,
             "status": "ativa",
-            "notificado": False,
         }
     )
 
@@ -81,7 +80,6 @@ def _serialize_reserva(reserva, produto):
         if reserva.get("data_retirada")
         else None,
         "status": reserva.get("status"),
-        "notificado": reserva.get("notificado", False),
     }
 
 

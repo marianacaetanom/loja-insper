@@ -26,16 +26,16 @@ test("conta local persiste, valida a senha e não sobrescreve usuários", async 
   const name = { firstName: " Ana  Maria ", lastName: " de Souza " };
   const email = "teste@example.org";
   assert.equal(
-    await registerUser(" TESTE@example.org ", "senha-de-teste", true, name),
+    await registerUser(" TESTE@example.org ", "senha-de-teste", name),
     true,
   );
   assert.ok(!JSON.stringify([...data.values()]).includes("senha-de-teste"));
-  assert.equal(await registerUser(email, "outra", false), false);
-  assert.equal(await registerUser("ana@email.com", "outra", false), false);
+  assert.equal(await registerUser(email, "outra", name), false);
+  assert.equal(await registerUser("ana@email.com", "outra", name), false);
   assert.equal(await authenticateUser(email, "incorreta"), null);
   const user = await authenticateUser(email, "senha-de-teste");
   assert.equal(user.isAdmin, false);
-  assert.equal(user.promocoes_email, true);
+  assert.ok(!("promocoes_email" in user || "notificacoes_push" in user));
   assert.deepEqual(getBackendUserById(user._id), getBackendUserByEmail(email));
   const reservation = createReservation({
     userId: user._id,
@@ -54,7 +54,7 @@ test("conta local persiste, valida a senha e não sobrescreve usuários", async 
     throw new Error("sem espaço");
   };
   await assert.rejects(
-    registerUser("novo@example.org", "senha", false, name),
+    registerUser("novo@example.org", "senha", name),
     /sem espaço/,
   );
   assert.equal(getBackendUserByEmail("novo@example.org"), null);

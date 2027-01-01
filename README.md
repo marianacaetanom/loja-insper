@@ -48,7 +48,7 @@ python -m pip install -r requirements.txt
 
 Configure um arquivo local `backend/.env` com `MONGO_URI`, `MONGO_DBNAME` e uma `SECRET_KEY` própria. Consulte [configuracao.py](backend/configuracao.py) para os parâmetros de e-mail e Cloudinary e [celery_app.py](backend/celery_app.py) para o Redis.
 
-Use `python servidor.py` para iniciar a API. Para executar a fila e o agendamento, configure `REDIS_URL` e rode `celery -A celery_app worker` e `celery -A celery_app beat` em terminais separados dentro de `backend`. Configure `CONTACT_EMAIL` para sugestões.
+Use `python servidor.py` para iniciar a API. Para processar a fila, configure `REDIS_URL` e rode `celery -A celery_app worker` em outro terminal dentro de `backend`. Configure `CONTACT_EMAIL` para sugestões.
 
 ## Organização e validação
 

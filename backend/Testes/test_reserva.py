@@ -1,66 +1,10 @@
-from datetime import datetime, timedelta
+from datetime import datetime
 
 import mongomock
 from bson.objectid import ObjectId
 
 from services.services_user import criar_reserva
 from servidor import app
-from tasks.tasks import verificar_reservas
-
-
-def test_verificar_reservas_envia_email(monkeypatch):
-    client = mongomock.MongoClient()
-    db = client["test_db"]
-
-    agora = datetime(2026, 5, 2)
-    inicio = agora.replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(
-        days=1
-    )
-
-    user_id = "user1"
-    produto_id = "prod1"
-
-    db.users.insert_one({"_id": user_id, "email": "teste@email.com"})
-
-    db.produtos.insert_one({"_id": produto_id, "nome": "Notebook"})
-
-    db.reservas.insert_one(
-        {
-            "_id": "res1",
-            "user_id": user_id,
-            "produto_id": produto_id,
-            "data_retirada": inicio,
-            "status": "ativa",
-            "notificado": False,
-        }
-    )
-
-    chamadas = []
-
-    def fake_delay(email, produto):
-        chamadas.append((email, produto))
-
-    monkeypatch.setenv("MONGO_URI", "fake")
-    monkeypatch.delenv("MONGO_DBNAME", raising=False)
-    monkeypatch.setenv("MONGO_DB_NAME", "test_db")
-
-    monkeypatch.setattr("tasks.tasks.MongoClient", lambda *_: client)
-
-    monkeypatch.setattr("tasks.tasks.enviar_lembrete.delay", fake_delay)
-
-    monkeypatch.setattr(
-        "tasks.tasks.datetime",
-        type("MockDateTime", (), {"now": staticmethod(lambda tz: agora)}),
-    )
-
-    verificar_reservas()
-
-    assert len(chamadas) == 1
-    assert chamadas[0][0] == "teste@email.com"
-    assert chamadas[0][1] == "Notebook"
-
-    reserva = db.reservas.find_one({"_id": "res1"})
-    assert reserva["notificado"] is True
 
 
 def test_criar_reserva_sucesso():
@@ -151,7 +95,6 @@ def test_obter_reserva_sucesso(monkeypatch):
             "produto_id": ObjectId(),
             "data_retirada": datetime(2026, 5, 10),
             "status": "ativa",
-            "notificado": False,
         }
     )
 

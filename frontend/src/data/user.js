@@ -50,8 +50,6 @@ export const getCurrentUser = () => {
     lastName: user.lastName,
     isLocal: !backendUsers.includes(user),
     email: user.email,
-    notificacoes_push: user.notificacoes_push,
-    promocoes_email: user.promocoes_email,
     isAdmin: user.isAdmin,
   };
 };
@@ -62,11 +60,11 @@ export const isCurrentUserAdmin = () => {
   return Boolean(getCurrentBackendUser()?.isAdmin);
 };
 
-export async function registerUser(email, password, promotions, name) {
+export async function registerUser(email, password, name) {
   const normalized = email.trim().toLowerCase();
   if (!normalized || !password || getBackendUserByEmail(normalized))
     return false;
-  return saveAccount(normalized, password, promotions, name);
+  return saveAccount(normalized, password, name);
 }
 
 export async function authenticateUser(email, password) {

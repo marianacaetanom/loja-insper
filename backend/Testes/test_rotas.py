@@ -154,7 +154,6 @@ def test_perfil_usuario_com_reservas(mock_buscar, client):
                 "data_reserva": "2026-05-02",
                 "data_retirada": "2026-05-03",
                 "status": "ativa",
-                "notificado": False,
             }
         ],
         "historico": [],

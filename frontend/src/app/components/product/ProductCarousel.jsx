@@ -87,7 +87,7 @@ export const ProductCarousel = ({ products }) => {
                   <div className="flex flex-col justify-center order-2 md:order-1">
                     <div className="flex items-center gap-3 mb-3">
                       <span className="text-[color:var(--offer-accent)] font-semibold text-sm md:text-base">
-                        DESTAQUE
+                        PROMOÇÃO
                       </span>
                       {product.discount && product.discount > 0 && (
                         <PromotionBadge discount={product.discount} size="md" />

@@ -5,7 +5,7 @@ import mongomock
 import pytest
 from bson import ObjectId
 
-from tasks.tasks import alterar_senha, enviar_email, enviar_lembrete
+from tasks.tasks import alterar_senha, enviar_email
 
 
 @pytest.fixture
@@ -71,6 +71,4 @@ def test_conteudos_de_email(mensagem):
     assert "abc123" in mensagem.call_args.kwargs["body"]
     alterar_senha("teste@example.org")
     assert "senha" in mensagem.call_args.kwargs["body"]
-    enviar_lembrete("teste@example.org", "Livro")
-    assert "Livro" in mensagem.call_args.kwargs["body"]
-    assert mensagem.return_value.send.call_count == 3
+    assert mensagem.return_value.send.call_count == 2

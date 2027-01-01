@@ -50,7 +50,7 @@ export function updateLocalName(id, name) {
   window.localStorage.setItem(KEY, JSON.stringify(accounts));
 }
 
-export async function saveAccount(email, password, promotions, name) {
+export async function saveAccount(email, password, name) {
   const fields = nameFields(name);
   const salt = Array.from(crypto.getRandomValues(new Uint8Array(16)));
   const digest = await derivePassword(password, salt);
@@ -60,8 +60,6 @@ export async function saveAccount(email, password, promotions, name) {
     _id: crypto.randomUUID(),
     email,
     ...fields,
-    notificacoes_push: false,
-    promocoes_email: promotions,
     isAdmin: false,
   };
   accounts.push({ profile, salt, digest });

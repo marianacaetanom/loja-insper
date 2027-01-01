@@ -14,7 +14,6 @@ export default function Cadastro() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [saving, setSaving] = useState(false);
-  const [acceptPromotions, setAcceptPromotions] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -29,7 +28,7 @@ export default function Cadastro() {
     setSaving(true);
     try {
       const { firstName, lastName } = e.currentTarget.elements;
-      const created = await registerUser(email, password, acceptPromotions, {
+      const created = await registerUser(email, password, {
         firstName: firstName.value,
         lastName: lastName.value,
       });
@@ -87,18 +86,6 @@ export default function Cadastro() {
           onChange={(e) => setConfirmPassword(e.target.value)}
           required
         />
-
-        <label className="flex items-start gap-2 cursor-pointer pt-2">
-          <input
-            type="checkbox"
-            className="mt-1 w-4 h-4 rounded border-border accent-primary cursor-pointer"
-            checked={acceptPromotions}
-            onChange={(e) => setAcceptPromotions(e.target.checked)}
-          />
-          <span className="text-sm text-foreground">
-            Quero receber promoções e novidades por email
-          </span>
-        </label>
 
         <p className="text-sm text-muted-foreground">
           Conta de demonstração salva apenas neste navegador. Use uma senha de

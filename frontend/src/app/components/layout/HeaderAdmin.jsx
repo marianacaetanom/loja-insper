@@ -1,5 +1,11 @@
 import { Link, useNavigate } from "react-router-dom";
-import { LayoutDashboard, CalendarDays, Package, LogOut } from "lucide-react";
+import {
+  LayoutDashboard,
+  CalendarDays,
+  Package,
+  MessageSquareText,
+  LogOut,
+} from "lucide-react";
 import { Button } from "../ui/Button";
 import { ThemeToggle } from "../ui/ThemeToggle";
 import logoTextLight from "../../../assets/loja-insper.png";
@@ -57,6 +63,15 @@ export const HeaderAdmin = () => {
             </Button>
 
             <Button
+              aria-label="Sugestões"
+              title="Sugestões"
+              onClick={() => navigate("/admin/sugestoes")}
+            >
+              <MessageSquareText size={16} />
+              <span className="hidden md:inline">Sugestões</span>
+            </Button>
+
+            <Button
               aria-label="Sair"
               variant="outline"
               size="sm"
@@ -64,7 +79,7 @@ export const HeaderAdmin = () => {
                 signOut();
                 navigate("/login");
               }}
-              className="gap-1.5"
+              className="sign-out"
             >
               <LogOut className="w-4 h-4" />
               <span className="hidden sm:inline">Sair</span>

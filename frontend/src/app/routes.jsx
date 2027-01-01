@@ -37,10 +37,6 @@ const pages = [
         lazy: () => import("./pages/user/Perfil").then(pageComponent),
       },
       {
-        path: "/configuracoes",
-        lazy: () => import("./pages/user/Configuracoes").then(pageComponent),
-      },
-      {
         path: "/sugestao",
         lazy: () => import("./pages/user/Sugestao").then(pageComponent),
       },
@@ -65,6 +61,10 @@ const pages = [
       {
         path: "agendamentos",
         lazy: () => import("./pages/admin/Agendamentos").then(pageComponent),
+      },
+      {
+        path: "sugestoes",
+        lazy: () => import("./pages/admin/Sugestoes").then(pageComponent),
       },
       {
         path: "produtos",

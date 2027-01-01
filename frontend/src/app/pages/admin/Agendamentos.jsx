@@ -1,86 +1,66 @@
+import {
+  readHours,
+  saveHours,
+  validDay,
+  formatHours,
+} from "../../../data/storeHours";
 import { useState } from "react";
 import { Card } from "../../components/ui/Card";
 import { Button } from "../../components/ui/Button";
 import { X, Edit2, Save } from "lucide-react";
-import { Footer } from '../../components/layout/Footer';
-import { HeaderAdmin } from '../../components/layout/HeaderAdmin';
+import { Footer } from "../../components/layout/Footer";
+import { HeaderAdmin } from "../../components/layout/HeaderAdmin";
 import { CancellationModal } from "../../components/admin/CancellationModal";
-import { cancelReservation, getAdminReservations } from "../../../data/reservas";
-
+import {
+  cancelReservation,
+  getAdminReservations,
+} from "../../../data/reservas";
 
 export default function Agendamentos() {
-
   const [reservationList, setReservationList] = useState(getAdminReservations);
 
   const [isEditingSchedule, setIsEditingSchedule] = useState(false);
   const [selectedReservation, setSelectedReservation] = useState(null);
   const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
 
-const handleOpenCancelModal = (reservation) => {
-  setSelectedReservation(reservation);
-  setIsCancelModalOpen(true);
-};
+  const handleOpenCancelModal = (reservation) => {
+    setSelectedReservation(reservation);
+    setIsCancelModalOpen(true);
+  };
 
-const handleConfirmCancel = (reservation) => {
-  cancelReservation(reservation.id);
-  setReservationList((currentList) =>
-    currentList.filter((res) => res.id !== reservation.id)
-  );
-  setIsCancelModalOpen(false);
-  setSelectedReservation(null);
-};
+  const handleConfirmCancel = (reservation) => {
+    cancelReservation(reservation.id);
+    setReservationList((currentList) =>
+      currentList.filter((res) => res.id !== reservation.id),
+    );
+    setIsCancelModalOpen(false);
+    setSelectedReservation(null);
+  };
 
-  const [schedule, setSchedule] = useState([
-    { day: "Domingo", open: "", close: "", isOpen: false },
-    {
-      day: "Segunda",
-      open: "09:00",
-      close: "14:00",
-      isOpen: true,
-      breakStart: "14:00",
-      breakEnd: "15:00",
-      reopenClose: "20:00",
-    },
-    {
-      day: "Terça",
-      open: "09:00",
-      close: "14:00",
-      isOpen: true,
-      breakStart: "14:00",
-      breakEnd: "15:00",
-      reopenClose: "20:00",
-    },
-    {
-      day: "Quarta",
-      open: "09:00",
-      close: "14:00",
-      isOpen: true,
-      breakStart: "14:00",
-      breakEnd: "15:00",
-      reopenClose: "20:00",
-    },
-    {
-      day: "Quinta",
-      open: "09:00",
-      close: "14:00",
-      isOpen: true,
-      breakStart: "14:00",
-      breakEnd: "15:00",
-      reopenClose: "20:00",
-    },
-    {
-      day: "Sexta",
-      open: "09:00",
-      close: "14:00",
-      isOpen: true,
-      breakStart: "14:00",
-      breakEnd: "15:00",
-      reopenClose: "20:00",
-    },
-    { day: "Sábado", open: "", close: "", isOpen: false },
-  ]);
+  const [schedule, setSchedule] = useState(readHours);
+  const [scheduleError, setScheduleError] = useState("");
+
+  const handleSaveHours = () => {
+    const invalid = schedule.find((day) => !validDay(day));
+    if (invalid) {
+      setScheduleError(
+        "Confira os horários de " +
+          invalid.day.toLowerCase() +
+          ". Os períodos devem estar completos, em ordem e sem sobreposição.",
+      );
+      return;
+    }
+    try {
+      saveHours(schedule);
+      setScheduleError("");
+      setIsEditingSchedule(false);
+    } catch {
+      setScheduleError("Não foi possível salvar os horários neste navegador.");
+    }
+  };
 
   const handleScheduleChange = (index, field, value) => {
+    setScheduleError("");
     const newSchedule = [...schedule];
     newSchedule[index] = { ...newSchedule[index], [field]: value };
     setSchedule(newSchedule);
@@ -100,7 +80,7 @@ const handleConfirmCancel = (reservation) => {
         </div>
 
         <div className="grid lg:grid-cols-3 gap-6 mb-8">
-          <div className="lg:col-span-2">
+          <div className="min-w-0 lg:col-span-2">
             <Card className="p-6">
               <h2 className="text-xl font-bold text-foreground mb-6">
                 Lista de Reservas
@@ -159,7 +139,7 @@ const handleConfirmCancel = (reservation) => {
 
           <div>
             <Card className="p-6">
-              <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center justify-between gap-2 mb-6">
                 <h2 className="text-lg font-bold text-foreground">
                   Horários de Funcionamento
                 </h2>
@@ -167,7 +147,7 @@ const handleConfirmCancel = (reservation) => {
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => setIsEditingSchedule(false)}
+                    onClick={handleSaveHours}
                     className="gap-1.5"
                   >
                     <Save className="w-4 h-4" />
@@ -177,7 +157,10 @@ const handleConfirmCancel = (reservation) => {
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => setIsEditingSchedule(true)}
+                    onClick={() => {
+                      setSchedule(readHours());
+                      setIsEditingSchedule(true);
+                    }}
                     className="gap-1.5"
                   >
                     <Edit2 className="w-4 h-4" />
@@ -186,6 +169,17 @@ const handleConfirmCancel = (reservation) => {
                 )}
               </div>
 
+              {isEditingSchedule && (
+                <p className="text-xs mb-3 text-muted-foreground">
+                  O segundo período é opcional. Deixe os dois campos vazios para
+                  atendimento contínuo.
+                </p>
+              )}
+              {scheduleError && (
+                <p role="alert" className="mb-3 text-sm text-destructive">
+                  {scheduleError}
+                </p>
+              )}
               <div className="space-y-3">
                 {schedule.map((item, index) => (
                   <div
@@ -199,6 +193,7 @@ const handleConfirmCancel = (reservation) => {
                       {isEditingSchedule && (
                         <input
                           type="checkbox"
+                          aria-label={`Abrir loja no dia ${item.day}`}
                           checked={item.isOpen}
                           onChange={(e) =>
                             handleScheduleChange(
@@ -215,79 +210,40 @@ const handleConfirmCancel = (reservation) => {
                     {item.isOpen ? (
                       isEditingSchedule ? (
                         <div className="space-y-2">
-                          <div className="flex items-center gap-2">
-                            <input
-                              type="time"
-                              value={item.open}
-                              onChange={(e) =>
-                                handleScheduleChange(
-                                  index,
-                                  "open",
-                                  e.target.value,
-                                )
-                              }
-                              className="flex-1 px-2 py-1 text-xs border border-border rounded bg-background focus:outline-none focus:border-primary"
-                            />
-                            <span className="text-xs text-muted-foreground">
-                              -
-                            </span>
-                            <input
-                              type="time"
-                              value={item.close}
-                              onChange={(e) =>
-                                handleScheduleChange(
-                                  index,
-                                  "close",
-                                  e.target.value,
-                                )
-                              }
-                              className="flex-1 px-2 py-1 text-xs border border-border rounded bg-background focus:outline-none focus:border-primary"
-                            />
-                          </div>
-
-                          {item.breakStart && (
-                            <div className="flex items-center gap-2">
-                              <input
-                                type="time"
-                                value={item.breakEnd}
-                                onChange={(e) =>
-                                  handleScheduleChange(
-                                    index,
-                                    "breakEnd",
-                                    e.target.value,
-                                  )
-                                }
-                                className="flex-1 px-2 py-1 text-xs border border-border rounded bg-background focus:outline-none focus:border-primary"
-                              />
-                              <span className="text-xs text-muted-foreground">
-                                -
-                              </span>
-                              <input
-                                type="time"
-                                value={item.reopenClose}
-                                onChange={(e) =>
-                                  handleScheduleChange(
-                                    index,
-                                    "reopenClose",
-                                    e.target.value,
-                                  )
-                                }
-                                className="flex-1 px-2 py-1 text-xs border border-border rounded bg-background focus:outline-none focus:border-primary"
-                              />
+                          {[
+                            ["open", "close"],
+                            ["breakEnd", "reopenClose"],
+                          ].map(([start, end], period) => (
+                            <div key={start} className="grid grid-cols-2 gap-2">
+                              {[start, end].map((field, position) => (
+                                <label
+                                  key={field}
+                                  className="text-xs text-muted-foreground"
+                                >
+                                  {position ? "Fechamento" : "Abertura"}{" "}
+                                  {period + 1}
+                                  <input
+                                    type="time"
+                                    aria-label={`${item.day} ${position ? "fechamento" : "abertura"} ${period + 1}`}
+                                    value={item[field] ?? ""}
+                                    onChange={(e) =>
+                                      handleScheduleChange(
+                                        index,
+                                        field,
+                                        e.target.value,
+                                      )
+                                    }
+                                    className="block mt-1 w-full min-w-0 px-2 py-1 border border-border rounded bg-background text-foreground"
+                                  />
+                                </label>
+                              ))}
                             </div>
-                          )}
+                          ))}
                         </div>
                       ) : (
-                        <div className="space-y-1">
-                          <p className="text-xs text-muted-foreground">
-                            {item.open} - {item.close}
-                          </p>
-                          {item.breakEnd && item.reopenClose && (
-                            <p className="text-xs text-muted-foreground">
-                              {item.breakEnd} - {item.reopenClose}
-                            </p>
-                          )}
-                        </div>
+                        <p className="text-sm text-muted-foreground tabular-nums">
+                          {formatHours(item)}
+                        </p>
                       )
                     ) : (
                       <p className="text-xs text-red-600 dark:text-red-400">
@@ -301,15 +257,15 @@ const handleConfirmCancel = (reservation) => {
           </div>
         </div>
       </main>
-    <CancellationModal
-      isOpen={isCancelModalOpen}
-      onClose={() => {
-        setIsCancelModalOpen(false);
-        setSelectedReservation(null);
-      }}
-      reservation={selectedReservation}
-      onConfirm={handleConfirmCancel}
-    />
+      <CancellationModal
+        isOpen={isCancelModalOpen}
+        onClose={() => {
+          setIsCancelModalOpen(false);
+          setSelectedReservation(null);
+        }}
+        reservation={selectedReservation}
+        onConfirm={handleConfirmCancel}
+      />
       <Footer />
     </div>
   );

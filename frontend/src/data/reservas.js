@@ -126,7 +126,6 @@ export const mapBackendReservationToUi = (reservation) => {
     pickupDateLabel: formatDateLabel(reservation.data_retirada),
     pickupTimeLabel: formatTimeLabel(reservation.data_retirada),
     status: reservation.status,
-    notified: reservation.notificado,
     statusLabel:
       reservation.status === "ativa"
         ? "Agendado"
@@ -164,7 +163,6 @@ export const createReservation = ({
     data_reserva: scheduledAt,
     data_retirada: scheduledAt,
     status: "ativa",
-    notificado: false,
   };
 
   saveReservation(reservation);

@@ -208,3 +208,30 @@ header + main:has(~ footer) {
   min-height: calc(100vh - 4.5rem);
   min-height: calc(100dvh - 4.5rem);
 }
+
+@media (min-width: 1024px) and (max-width: 1100px) {
+  header nav .store-button:has(svg) {
+    width: 134px;
+  }
+}
+
+@media (min-width: 1024px) {
+  header nav .store-button.hours-button:has(svg) {
+    width: 108px;
+  }
+  header nav .store-button.suggestion-button:has(svg) {
+    width: 176px;
+  }
+  header nav .suggestion-button span {
+    max-width: none;
+  }
+  header nav .store-button.profile-button:has(svg) {
+    width: 92px;
+  }
+  header nav .store-button.sign-out:has(svg) {
+    width: 80px;
+    min-height: 34px;
+    font-size: 13px;
+    gap: 5px;
+  }
+}

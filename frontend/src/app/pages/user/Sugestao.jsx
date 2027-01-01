@@ -1,3 +1,4 @@
+import { MAX_LENGTH, submitSuggestion } from "../../../data/suggestions";
 import { useFeedback } from "../../components/ui/feedback";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -16,7 +17,20 @@ export default function Sugestao() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    await show("Sugestão enviada com sucesso! Obrigado pelo feedback.");
+    if (!suggestion.trim()) return;
+    try {
+      submitSuggestion(suggestion);
+    } catch {
+      await show(
+        "Não foi possível salvar sua sugestão. Seu texto foi mantido para você tentar novamente.",
+        { title: "Falha no envio", info: true },
+      );
+      return;
+    }
+    await show(
+      "A mensagem está disponível no painel administrativo deste navegador.",
+      { title: "Sugestão enviada" },
+    );
     setSuggestion("");
     navigate("/");
   };
@@ -25,11 +39,11 @@ export default function Sugestao() {
   const currentUser = getCurrentUser();
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-muted/50">
       <Header isLoggedIn={isLoggedIn} userName={currentUser?.nome ?? ""} />
 
-      <main className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="text-center mb-8">
+      <main className="grid grid-cols-1 content-center max-w-2xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        <div className="text-center mb-5">
           <div className="inline-flex items-center justify-center w-16 h-16 bg-primary/10 rounded-full mb-4">
             <MessageSquarePlus className="w-8 h-8 text-primary" />
           </div>
@@ -41,19 +55,28 @@ export default function Sugestao() {
           </p>
         </div>
 
-        <Card className="p-6">
-          <form onSubmit={handleSubmit} className="space-y-6">
+        <Card className="p-4 sm:p-5">
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-semibold text-foreground mb-2">
+              <label
+                htmlFor="suggestion"
+                className="block text-sm font-semibold text-foreground mb-2"
+              >
                 Descreva sua sugestão
               </label>
               <textarea
+                id="suggestion"
+                maxLength={MAX_LENGTH}
                 value={suggestion}
                 onChange={(e) => setSuggestion(e.target.value)}
                 placeholder="Digite aqui sua sugestão de produto, melhoria ou qualquer outro feedback..."
-                className="w-full h-48 px-4 py-3 bg-input-background border-2 border-border rounded-lg focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-200 resize-none text-foreground placeholder:text-muted-foreground"
+                className="w-full h-40 px-4 py-3 bg-input-background border-2 border-border rounded-lg focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-200 resize-none text-foreground placeholder:text-muted-foreground"
                 required
               />
+              <p className="text-xs text-muted-foreground mt-2">
+                Nesta demonstração, o administrador vê seu nome e a mensagem
+                apenas neste navegador.
+              </p>
             </div>
 
             <div className="flex gap-3">
@@ -65,7 +88,11 @@ export default function Sugestao() {
               >
                 Cancelar
               </Button>
-              <Button type="submit" className="w-full">
+              <Button
+                disabled={!suggestion.trim()}
+                type="submit"
+                className="w-full"
+              >
                 Enviar Sugestão
               </Button>
             </div>

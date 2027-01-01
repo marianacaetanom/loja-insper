@@ -4,7 +4,6 @@ export function Footer() {
 const pageLinks = [
   { label: 'Home', to: '/' },
   { label: 'Perfil', to: '/perfil' },
-  { label: 'Configurações', to: '/configuracoes' },
   { label: 'Histórico', to: '/historico' },
   { label: 'Sugestões', to: '/sugestao' },
 ];

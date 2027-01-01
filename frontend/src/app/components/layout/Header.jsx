@@ -1,11 +1,12 @@
+import { StoreHours } from "./StoreHours";
 import { Link, useNavigate } from "react-router-dom";
-import { User, LogOut, Settings, MessageSquarePlus } from "lucide-react";
+import { User, LogOut, MessageSquarePlus } from "lucide-react";
 import { Button } from "../ui/Button";
 import { ThemeToggle } from "../ui/ThemeToggle";
 import logoTextLight from "../../../assets/loja-insper.png";
 import { signOut } from "../../utils/auth";
 
-export const Header = ({ isLoggedIn = false, userName }) => {
+export const Header = ({ isLoggedIn = false }) => {
   const navigate = useNavigate();
 
   return (
@@ -22,6 +23,7 @@ export const Header = ({ isLoggedIn = false, userName }) => {
 
           <nav className="flex shrink-0 items-center gap-2 sm:gap-4">
             <ThemeToggle />
+            <StoreHours />
 
             {isLoggedIn ? (
               <>
@@ -30,21 +32,10 @@ export const Header = ({ isLoggedIn = false, userName }) => {
                   variant="ghost"
                   size="sm"
                   onClick={() => navigate("/sugestao")}
-                  className="gap-1.5"
+                  className="suggestion-button"
                 >
                   <MessageSquarePlus className="w-4 h-4" />
                   <span className="hidden md:inline">Enviar sugestão</span>
-                </Button>
-
-                <Button
-                  aria-label="Configurações"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => navigate("/configuracoes")}
-                  className="gap-1.5"
-                >
-                  <Settings className="w-4 h-4" />
-                  <span className="hidden lg:inline">Configurações</span>
                 </Button>
 
                 <Button
@@ -52,12 +43,10 @@ export const Header = ({ isLoggedIn = false, userName }) => {
                   variant="ghost"
                   size="sm"
                   onClick={() => navigate("/perfil")}
-                  className="gap-1.5"
+                  className="profile-button"
                 >
                   <User className="w-4 h-4" />
-                  <span className="hidden sm:inline">
-                    {userName || "Perfil"}
-                  </span>
+                  <span className="hidden sm:inline">Perfil</span>
                 </Button>
 
                 <Button
@@ -68,7 +57,7 @@ export const Header = ({ isLoggedIn = false, userName }) => {
                     signOut();
                     navigate("/login");
                   }}
-                  className="gap-1.5"
+                  className="sign-out"
                 >
                   <LogOut className="w-4 h-4" />
                   <span className="hidden sm:inline">Sair</span>

@@ -7,7 +7,6 @@ export const backendReservations = [
     data_reserva: "2026-04-28T18:00:00.000Z",
     data_retirada: "2026-04-30T18:00:00.000Z",
     status: "ativa",
-    notificado: false,
   },
   {
     _id: "000000000000000000000102",
@@ -17,7 +16,6 @@ export const backendReservations = [
     data_reserva: "2026-04-27T14:30:00.000Z",
     data_retirada: "2026-05-02T18:00:00.000Z",
     status: "ativa",
-    notificado: true,
   },
   {
     _id: "000000000000000000000103",
@@ -27,6 +25,5 @@ export const backendReservations = [
     data_reserva: "2026-04-10T11:00:00.000Z",
     data_retirada: "2026-04-12T18:00:00.000Z",
     status: "retirada",
-    notificado: true,
   },
 ];

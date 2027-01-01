@@ -42,19 +42,19 @@ export default function Historico() {
   const isLoggedIn = isAuthenticated();
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-muted/50">
       <Header isLoggedIn={isLoggedIn} userName={currentUser?.nome ?? ''} />
 
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="grid grid-cols-1 content-center max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
         <button
           onClick={() => navigate("/perfil")}
-          className="flex items-center gap-2 text-muted-foreground hover:text-primary mb-6 transition-all duration-200 hover:translate-x-[-4px]"
+          className="justify-self-start flex items-center gap-2 text-muted-foreground hover:text-primary mb-4 transition-all duration-200 hover:translate-x-[-4px]"
         >
           <ArrowLeft className="w-4 h-4" />
           Voltar ao perfil
         </button>
 
-        <div className="mb-8">
+        <div className="mb-5">
           <div className="flex items-center gap-3 mb-2">
             <Package className="w-8 h-8 text-primary" />
             <h1 className="text-3xl font-bold text-foreground">
@@ -66,7 +66,7 @@ export default function Historico() {
           </p>
         </div>
 
-        <Card className="p-6">
+        <Card className="p-4 sm:p-5">
           <div className="space-y-4">
             {reservations.map((reservation) => (
               <div
@@ -120,7 +120,7 @@ export default function Historico() {
           </div>
 
           {reservations.length === 0 && (
-            <div className="text-center py-12">
+            <div className="text-center py-6">
               <Package className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
               <p className="text-muted-foreground mb-4">
                 Nenhuma reserva encontrada
