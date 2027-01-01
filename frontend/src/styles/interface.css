@@ -202,3 +202,9 @@ header nav .store-button:has(svg) {
     max-width: 106px;
   }
 }
+
+/* Cabeçalho e conteúdo ocupam pelo menos a primeira tela. */
+header + main:has(~ footer) {
+  min-height: calc(100vh - 4.5rem);
+  min-height: calc(100dvh - 4.5rem);
+}
