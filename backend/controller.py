@@ -1,10 +1,14 @@
-from dotenv import load_dotenv
+import logging
 import os
+
+from dotenv import load_dotenv
 
 load_dotenv()
 
+
 def processa_sugestao(data):
     from tasks.tasks import enviar_email_sugestao
+
     message = data.get("message")
 
     if not isinstance(message, str) or not message.strip():
@@ -21,6 +25,7 @@ def processa_sugestao(data):
     try:
         enviar_email_sugestao.delay(message, admin)
     except Exception:
+        logging.getLogger(__name__).exception("Falha em controller")
         return {"error": "Erro ao enviar email"}, 500
 
     return {"message": "Sugestão enviada para a fila com sucesso!"}, 202

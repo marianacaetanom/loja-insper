@@ -3,11 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { Header } from '../../components/layout/Header';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
-import { useTheme } from '../../context/ThemeContext';
+import { useTheme } from '../../context/useTheme';
 import { Settings, Bell, Shield, Palette } from 'lucide-react';
 import { Footer } from '../../components/layout/Footer';
 import { isAuthenticated } from "../../utils/auth";
-import { currentUser } from "../../../data/user";
 import { currentUser as getCurrentUser } from "../../../data/user";
 
 export default function Configuracoes() {

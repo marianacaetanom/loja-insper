@@ -6,7 +6,7 @@ import logo from "../../../assets/logo-insper.png";
 import logoTextLight from "../../../assets/loja-insper.png";
 import { signOut } from "../../utils/auth";
 
-export const HeaderAdmin = ({ userName }) => {
+export const HeaderAdmin = () => {
   const navigate = useNavigate();
 
   return (

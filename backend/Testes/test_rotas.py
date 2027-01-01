@@ -1,36 +1,17 @@
-from urllib import response
-from servidor import *
-from unittest.mock import patch, MagicMock
-from datetime import datetime
-from bson.objectid import ObjectId
-from services.services_auth import alterar_senha
+from unittest.mock import MagicMock, patch
 
 import pytest
+from bson.objectid import ObjectId
 
-@pytest.fixture
-def client():
-    app.config['TESTING'] = True
-    with app.test_client() as test_client:
-        yield test_client
 
 @patch("rotas.user.get_db")
 def test_get_produtos_sucesso(mock_get_db, client):
     mock_db = MagicMock()
     mock_get_db.return_value = mock_db
-    
+
     mock_db.produtos.find.return_value = [
-        {
-            "_id": "1",
-            "titulo": "Camiseta",
-            "valor": 59.9,
-            "quantidade": 10
-        },
-        {
-            "_id": "2",
-            "titulo": "Calça",
-            "valor": 120.0,
-            "quantidade": 5
-        }
+        {"_id": "1", "titulo": "Camiseta", "valor": 59.9, "quantidade": 10},
+        {"_id": "2", "titulo": "Calça", "valor": 120.0, "quantidade": 5},
     ]
 
     response = client.get("/")
@@ -43,11 +24,12 @@ def test_get_produtos_sucesso(mock_get_db, client):
     assert data[0]["titulo"] == "Camiseta"
     assert data[1]["titulo"] == "Calça"
 
+
 @patch("rotas.user.get_db")
 def test_produto_id(mock_get_db, client):
     mock_db = MagicMock()
     mock_get_db.return_value = mock_db
-    
+
     produto_id = ObjectId()
 
     mock_db.produtos.find_one.return_value = {
@@ -58,7 +40,7 @@ def test_produto_id(mock_get_db, client):
         "cor": "preto",
         "valor": 59.9,
         "desconto": 10,
-        "tamanho": "M"
+        "tamanho": "M",
     }
 
     response = client.get(f"/user/produto/{produto_id}")
@@ -85,7 +67,8 @@ def test_produto_id_inexistente(mock_get_db, client):
     response = client.get("/user/produto/-1")
     data = response.get_json()
     assert response.status_code == 404
-    assert data['erro'] == "Produto não encontrado"
+    assert data["erro"] == "Produto não encontrado"
+
 
 @patch("rotas.auth.get_db")
 def test_alterar_senha_sucesso(mock_get_db, client):
@@ -95,13 +78,10 @@ def test_alterar_senha_sucesso(mock_get_db, client):
     # usuário existe
     mock_db.users.find_one.return_value = {
         "_id": "507f1f77bcf86cd799439011",
-
-        "email": "nicole@al.insper.edu.br"
+        "email": "nicole@al.insper.edu.br",
     }
 
-    response = client.post("/auth/senha", data={   
-        "email": "nicole@al.insper.edu.br"
-    })
+    response = client.post("/auth/senha", data={"email": "nicole@al.insper.edu.br"})
 
     assert response.status_code == 200
 
@@ -114,14 +94,15 @@ def test_alterar_senha_email_inexistente(mock_get_db, client):
     # usuário NÃO existe
     mock_db.users.find_one.return_value = None
 
-    response = client.post("/auth/senha", data={
-        "email": "inexistente@al.insper.edu.br"
-    })
+    response = client.post(
+        "/auth/senha", data={"email": "inexistente@al.insper.edu.br"}
+    )
 
     assert response.status_code == 404
 
     data = response.get_json()
-    assert data == None    
+    assert data == None
+
 
 @patch("rotas.user.buscar_perfil_usuario")
 def test_perfil_usuario_nao_autenticado(mock_buscar, client):
@@ -130,15 +111,13 @@ def test_perfil_usuario_nao_autenticado(mock_buscar, client):
     assert response.status_code == 401
     assert response.get_json()["erro"] == "Usuário não autenticado"
 
+
 @patch("rotas.user.buscar_perfil_usuario")
 def test_perfil_usuario_sem_reservas(mock_buscar, client):
     mock_buscar.return_value = {
-            "usuario": {
-            "nome": "Eduarda",
-            "email": "eduarda@al.insper.edu.br"
-        },
+        "usuario": {"nome": "Eduarda", "email": "eduarda@al.insper.edu.br"},
         "pendentes": [],
-        "historico": []
+        "historico": [],
     }
 
     user_id = ObjectId("507f1f77bcf86cd799439011")
@@ -154,15 +133,13 @@ def test_perfil_usuario_sem_reservas(mock_buscar, client):
     assert data["usuario"]["nome"] == "Eduarda"
     assert data["usuario"]["email"] == "eduarda@al.insper.edu.br"
     assert len(data["pendentes"]) == 0
-    assert data["historico"] == [] 
+    assert data["historico"] == []
+
 
 @patch("rotas.user.buscar_perfil_usuario")
 def test_perfil_usuario_com_reservas(mock_buscar, client):
     mock_buscar.return_value = {
-        "usuario": {
-            "nome": "Nicole",
-            "email": "nicole@al.insper.edu.br"
-        },
+        "usuario": {"nome": "Nicole", "email": "nicole@al.insper.edu.br"},
         "pendentes": [
             {
                 "id": "507f1f77bcf86cd799439033",
@@ -171,16 +148,16 @@ def test_perfil_usuario_com_reservas(mock_buscar, client):
                     "nome": "Camiseta",
                     "descricao": "Preta",
                     "cor": "preto",
-                    "tamanho": "M"
+                    "tamanho": "M",
                 },
                 "quantidade": 1,
                 "data_reserva": "2026-05-02",
                 "data_retirada": "2026-05-03",
                 "status": "ativa",
-                "notificado": False
+                "notificado": False,
             }
         ],
-        "historico": []
+        "historico": [],
     }
 
     user_id = ObjectId("507f1f77bcf86cd799439011")
@@ -199,10 +176,11 @@ def test_perfil_usuario_com_reservas(mock_buscar, client):
     assert data["pendentes"][0]["data_retirada"] == "2026-05-03"
     assert data["historico"] == []
 
+
 @patch("rotas.user.buscar_perfil_usuario")
 def test_perfil_usuario_nao_econtrado(mock_bucas, client):
-    mock_bucas.return_value = {'erro': "Usuário não encontrado"}
-    
+    mock_bucas.return_value = {"erro": "Usuário não encontrado"}
+
     user_id = ObjectId("507f1f77bcf86cd799439011")
     with client.session_transaction() as sess:
         sess["user_id"] = str(user_id)
@@ -212,6 +190,7 @@ def test_perfil_usuario_nao_econtrado(mock_bucas, client):
 
     assert response.status_code == 404
     assert data["erro"] == "Usuário não encontrado"
+
 
 @patch("rotas.user.cancelar_reserva")
 @patch("rotas.user.get_db")
@@ -231,8 +210,8 @@ def test_cancelar_reserva_usuario(mock_get_db, mock_cancelar, client):
 
     assert response.status_code == 200
     assert data["sucesso"] == "Reserva cancelada com sucesso"
-<<<<<<< verificacao-de-testes-faltantes
     mock_cancelar.assert_called_once_with(mock_db, str(user_id), ObjectId(reserva_id))
+
 
 @patch("rotas.user.get_db")
 def test_cancelar_reserva_usuario_nao_identificado(mock_get_db, client):
@@ -242,6 +221,7 @@ def test_cancelar_reserva_usuario_nao_identificado(mock_get_db, client):
 
     assert response.status_code == 401
     assert response.get_json()["erro"] == "Usuário não autenticado"
+
 
 @patch("rotas.user.cancelar_reserva")
 @patch("rotas.user.get_db")
@@ -262,6 +242,7 @@ def test_cancelar_reserva_nao_encontrada(mock_get_db, mock_cancelar, client):
     assert response.status_code == 404
     assert data["erro"] == "Reserva não encontrada"
 
+
 @patch("rotas.user.cancelar_reserva")
 @patch("rotas.user.get_db")
 def test_cancelar_reserva_id_invalido(mock_get_db, mock_cancelar, client):
@@ -280,9 +261,7 @@ def test_cancelar_reserva_id_invalido(mock_get_db, mock_cancelar, client):
 
     assert response.status_code == 400
     assert response.get_json()["erro"] == "ID inválido"
-=======
-    mock_cancelar.assert_called_once_with(mock_db, str(user_id), str(reserva_id))
-    
+    mock_cancelar.assert_not_called()
 
 
 @patch("rotas.adm.get_db")
@@ -301,9 +280,9 @@ def test_editar_produto_sucesso(mock_validar, mock_get_db, client):
             "quantidade": 8,
             "desconto": 10,
             "sku": "CAM-PRE-M",
-            "file": None
+            "file": None,
         },
-        None
+        None,
     )
 
     mock_update_result = MagicMock()
@@ -319,7 +298,7 @@ def test_editar_produto_sucesso(mock_validar, mock_get_db, client):
         "valor": 79.9,
         "quantidade": 8,
         "desconto": 10,
-        "sku": "CAM-PRE-M"
+        "sku": "CAM-PRE-M",
     }
 
     response = client.put("/produto/123456789012345678901234")
@@ -328,8 +307,8 @@ def test_editar_produto_sucesso(mock_validar, mock_get_db, client):
     data = response.get_json()
     assert data["msg"] == "Produto atualizado"
     assert data["produto"]["titulo"] == "Camiseta Nova"
-    
-    
+
+
 @patch("rotas.adm.get_db")
 def test_delete_produto_sucesso(mock_get_db, client):
     mock_db = MagicMock()
@@ -343,9 +322,8 @@ def test_delete_produto_sucesso(mock_get_db, client):
 
     assert response.status_code == 200
     assert response.get_json() == {"msg": "Produto deletado com sucesso"}
-    
-    
-    
+
+
 @patch("rotas.adm.get_db")
 @patch("rotas.adm.validar_produto_edicao")
 def test_editar_produto_nao_encontrado(mock_validar, mock_get_db, client):
@@ -362,9 +340,9 @@ def test_editar_produto_nao_encontrado(mock_validar, mock_get_db, client):
             "quantidade": 8,
             "desconto": 10,
             "sku": "CAM-PRE-M",
-            "file": None
+            "file": None,
         },
-        None
+        None,
     )
 
     mock_update_result = MagicMock()
@@ -376,8 +354,6 @@ def test_editar_produto_nao_encontrado(mock_validar, mock_get_db, client):
     assert response.status_code == 404
     assert response.get_json() == {"error": "Produto não encontrado"}
 
-    
-    
 
 @patch("rotas.adm.get_db")
 def test_delete_produto_nao_encontrado(mock_get_db, client):
@@ -393,10 +369,8 @@ def test_delete_produto_nao_encontrado(mock_get_db, client):
 
     assert response.status_code == 404
     assert response.get_json() == {"error": "Produto não encontrado"}
-    
-    
 
-    
+
 @patch("rotas.adm.get_db")
 def test_listar_reservas_sucesso(mock_get_db, client):
     mock_db = MagicMock()
@@ -410,20 +384,20 @@ def test_listar_reservas_sucesso(mock_get_db, client):
             "quantidade": 1,
             "data_reserva": "2026-04-28T09:00:00Z",
             "data_retirada": "2026-04-30T09:00:00Z",
-            "status": "ativa"
+            "status": "ativa",
         }
     ]
 
     mock_db.users.find_one.return_value = {
         "_id": 5,
         "nome": "Maria",
-        "email": "maria@email.com"
+        "email": "maria@email.com",
     }
 
     mock_db.produtos.find_one.return_value = {
         "_id": 13,
         "titulo": "Camiseta",
-        "valor": 59.9
+        "valor": 59.9,
     }
 
     response = client.get("/reservas")
@@ -436,16 +410,14 @@ def test_listar_reservas_sucesso(mock_get_db, client):
     assert data[0]["produto_id"] == 13
     assert data[0]["usuario"]["nome"] == "Maria"
     assert data[0]["produto"]["titulo"] == "Camiseta"
-    
-    
-    
+
+
 @patch("rotas.adm.get_db")
 def test_listar_reservas_erro_banco(mock_get_db, client):
     mock_db = MagicMock()
     mock_get_db.return_value = mock_db
 
-    mock_db.reservas.find.side_effect = Exception("Erro no banco")
+    mock_db.reservas.find.side_effect = RuntimeError("Erro no banco")
 
-    with pytest.raises(Exception):
+    with pytest.raises(RuntimeError, match="Erro no banco"):
         client.get("/reservas")
->>>>>>> main

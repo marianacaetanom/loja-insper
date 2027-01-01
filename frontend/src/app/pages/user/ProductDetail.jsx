@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Header } from "../../components/layout/Header";
 import { Card } from "../../components/ui/Card";
@@ -31,8 +31,12 @@ const getLocalDateInputValue = (date = new Date()) => {
 };
 
 export default function ProductDetail() {
-  const navigate = useNavigate();
   const { id } = useParams();
+  return <ProductSelection key={id} id={id} />;
+}
+
+function ProductSelection({ id }) {
+  const navigate = useNavigate();
 
   const isLoggedIn = isAuthenticated();
   const currentUser = getCurrentUser();
@@ -42,20 +46,12 @@ export default function ProductDetail() {
     [id]
   );
 
-  const [selectedSize, setSelectedSize] = useState("");
-  const [selectedColor, setSelectedColor] = useState("");
+  const [selectedSize, setSelectedSize] = useState(variants[0]?.tamanho ?? "");
+  const [selectedColor, setSelectedColor] = useState(variants[0]?.cor ?? "");
   const [quantity, setQuantity] = useState(1);
   const [selectedDate, setSelectedDate] = useState("");
   const [selectedTime, setSelectedTime] = useState("");
 
-  useEffect(() => {
-    if (!variants.length) return;
-
-    const firstVariant = variants[0];
-    setSelectedSize(firstVariant.tamanho ?? "");
-    setSelectedColor(firstVariant.cor ?? "");
-    setQuantity(1);
-  }, [variants]);
 
   const availableSizes = useMemo(() => getVariantSizes(variants), [variants]);
   const availableColors = useMemo(() => getVariantColors(variants), [variants]);
@@ -64,12 +60,12 @@ export default function ProductDetail() {
     return getClosestVariant(variants, selectedSize, selectedColor);
   }, [variants, selectedSize, selectedColor]);
 
-  useEffect(() => {
-    if (!currentVariant) return;
-    if (quantity > currentVariant.quantidade) {
-      setQuantity(currentVariant.quantidade || 1);
+
+  const limitQuantity = (variant) => {
+    if (variant && quantity > variant.quantidade) {
+      setQuantity(variant.quantidade || 1);
     }
-  }, [currentVariant, quantity]);
+  };
 
   const handleSelectSize = (size) => {
     const nextVariant =
@@ -77,6 +73,7 @@ export default function ProductDetail() {
         (variant) => variant.tamanho === size && variant.cor === selectedColor
       ) || variants.find((variant) => variant.tamanho === size) || null;
 
+    limitQuantity(nextVariant);
     setSelectedSize(size);
     if (nextVariant?.cor) {
       setSelectedColor(nextVariant.cor);
@@ -89,6 +86,7 @@ export default function ProductDetail() {
         (variant) => variant.cor === color && variant.tamanho === selectedSize
       ) || variants.find((variant) => variant.cor === color) || null;
 
+    limitQuantity(nextVariant);
     setSelectedColor(color);
     if (nextVariant?.tamanho) {
       setSelectedSize(nextVariant.tamanho);

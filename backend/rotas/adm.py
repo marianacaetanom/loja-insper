@@ -1,15 +1,22 @@
-from flask import request, Blueprint
-from services.services_adm import validar_produto, criar_produto, buscar_dashboard_admin
-from bson.objectid import ObjectId
-from banco import get_db
-from flask import request, Blueprint, jsonify
-from banco import get_db
-from services.services_adm import validar_produto, criar_produto, validar_produto_edicao, serializar_reserva
-import cloudinary.uploader
-from bson.objectid import ObjectId
-from datetime import datetime
+import logging
 
-adm_bp = Blueprint('admin', __name__)
+import cloudinary.uploader
+from bson.errors import InvalidId
+from bson.objectid import ObjectId
+from flask import Blueprint, jsonify, request
+
+from banco import get_db
+from services.services_adm import (
+    atualizar_produto,
+    buscar_dashboard_admin,
+    buscar_reservas,
+    campos_produto,
+    criar_produto,
+    validar_produto,
+    validar_produto_edicao,
+)
+
+adm_bp = Blueprint("admin", __name__)
 
 
 def produto_para_json(produto):
@@ -24,8 +31,8 @@ def produto_para_json(produto):
     }
 
 
-@adm_bp.route('/cadastro/produto', methods=['POST'])
-@adm_bp.route('/produto', methods=['POST'])
+@adm_bp.route("/cadastro/produto", methods=["POST"])
+@adm_bp.route("/produto", methods=["POST"])
 def cadastro_de_produtos():
     data, error = validar_produto(request)
 
@@ -34,31 +41,29 @@ def cadastro_de_produtos():
 
     result = cloudinary.uploader.upload(data["file"])
 
-    produto = criar_produto({
-        **data,
-        "image_url": result["secure_url"]
-    })
+    produto = criar_produto({**data, "image_url": result["secure_url"]})
 
     return {"msg": "Produto criado", "produto": produto}
 
 
-@adm_bp.route('/admin/produtos', methods=['GET'])
+@adm_bp.route("/admin/produtos", methods=["GET"])
 def listar_produtos_admin():
     try:
         db = get_db()
         produtos = list(db.produtos.find())
         return [produto_para_json(produto) for produto in produtos]
-    except Exception as e:
+    except Exception:
+        logging.getLogger(__name__).exception("Falha em rotas/adm")
         return {"erro": "Erro ao listar produtos"}, 500
 
 
-@adm_bp.route('/admin/produtos/<produto_id>', methods=['GET'])
+@adm_bp.route("/admin/produtos/<produto_id>", methods=["GET"])
 def visualizar_produto_admin(produto_id):
     try:
         db = get_db()
         try:
             obj_id = ObjectId(produto_id)
-        except Exception:
+        except (InvalidId, TypeError):
             return {"erro": "ID de produto inválido"}, 404
 
         produto = db.produtos.find_one({"_id": obj_id})
@@ -67,21 +72,22 @@ def visualizar_produto_admin(produto_id):
             return {"erro": "Produto não encontrado"}, 404
 
         return produto_para_json(produto)
-    except Exception as e:
+    except Exception:
+        logging.getLogger(__name__).exception("Falha em rotas/adm")
         return {"erro": "Erro ao consultar produto"}, 500
 
 
-@adm_bp.route('/admin/dashboard', methods=['GET'])
+@adm_bp.route("/admin/dashboard", methods=["GET"])
 def dashboard_admin():
     try:
         db = get_db()
         return buscar_dashboard_admin(db)
-    except Exception as e:
+    except Exception:
+        logging.getLogger(__name__).exception("Falha em rotas/adm")
         return {"erro": "Erro ao carregar dashboard"}, 500
-    return {"msg": "Produto criado", "produto": produto}, 201
 
 
-@adm_bp.route('/produto/<produto_id>', methods=['PUT'])
+@adm_bp.route("/produto/<produto_id>", methods=["PUT"])
 def editar_produto(produto_id):
     data, error = validar_produto_edicao(request)
 
@@ -92,45 +98,30 @@ def editar_produto(produto_id):
 
     try:
         obj_id = ObjectId(produto_id)
-    except Exception:
+    except (InvalidId, TypeError):
         return {"error": "Produto não encontrado"}, 404
 
-    update_data = {
-        "titulo": data["nome"],
-        "descricao": data["descricao"],
-        "cor": data["cor"],
-        "tamanho": data["tamanho"],
-        "valor": data["valor"],
-        "quantidade": data["quantidade"],
-        "desconto": data["desconto"],
-        "sku": data["sku"],
-    }
+    update_data = campos_produto(data)
+    update_data["titulo"] = data["nome"]
 
     if data.get("file"):
         result = cloudinary.uploader.upload(data["file"])
         update_data["image_url"] = result["secure_url"]
 
-    resultado = db.produtos.update_one(
-        {"_id": obj_id},
-        {"$set": update_data}
-    )
-
-    if resultado.matched_count == 0:
+    produto_atualizado = atualizar_produto(db, obj_id, update_data)
+    if produto_atualizado is None:
         return {"error": "Produto não encontrado"}, 404
-
-    produto_atualizado = db.produtos.find_one({"_id": obj_id})
-    if produto_atualizado:
-        produto_atualizado["_id"] = str(produto_atualizado["_id"])
 
     return {"msg": "Produto atualizado", "produto": produto_atualizado}, 200
 
-@adm_bp.route('/produto/<produto_id>', methods=['DELETE'])
+
+@adm_bp.route("/produto/<produto_id>", methods=["DELETE"])
 def deletar_produto(produto_id):
     db = get_db()
 
     try:
         obj_id = ObjectId(produto_id)
-    except Exception:
+    except (InvalidId, TypeError):
         return {"error": "Produto não encontrado"}, 404
 
     resultado = db.produtos.delete_one({"_id": obj_id})
@@ -141,50 +132,9 @@ def deletar_produto(produto_id):
     return {"msg": "Produto deletado com sucesso"}, 200
 
 
-
-@adm_bp.route('/reservas', methods=['GET'])
+@adm_bp.route("/reservas", methods=["GET"])
 def listar_reservas():
     db = get_db()
 
     status = request.args.get("status")
-    filtro = {}
-
-    if status:
-        filtro["status"] = status
-
-    reservas = list(db.reservas.find(filtro))
-
-    resultado = []
-
-    for reserva in reservas:
-        reserva = serializar_reserva(reserva)
-
-        usuario_id = reserva.get("usuario_id")
-        produto_id = reserva.get("produto_id")
-
-        usuario = db.users.find_one({"_id": usuario_id})
-        produto = db.produtos.find_one({"_id": produto_id})
-
-        if usuario:
-            usuario["_id"] = str(usuario["_id"])
-            reserva["usuario"] = {
-                "id": usuario["_id"],
-                "nome": usuario.get("nome"),
-                "email": usuario.get("email")
-            }
-        else:
-            reserva["usuario"] = None
-
-        if produto:
-            produto["_id"] = str(produto["_id"])
-            reserva["produto"] = {
-                "id": produto["_id"],
-                "titulo": produto.get("titulo"),
-                "valor": produto.get("valor")
-            }
-        else:
-            reserva["produto"] = None
-
-        resultado.append(reserva)
-
-    return jsonify(resultado), 200
+    return jsonify(buscar_reservas(db, status)), 200

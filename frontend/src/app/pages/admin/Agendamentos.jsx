@@ -1,40 +1,17 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { Card } from "../../components/ui/Card";
 import { Button } from "../../components/ui/Button";
-import { ThemeToggle } from "../../components/ui/ThemeToggle";
-import { LogOut, ShoppingBag, X, MessageSquare, Edit2, Save } from "lucide-react";
+import { X, Edit2, Save } from "lucide-react";
 import { Footer } from '../../components/layout/Footer';
 import { HeaderAdmin } from '../../components/layout/HeaderAdmin';
 import { CancellationModal } from "../../components/admin/CancellationModal";
-import { cancelReservation, getAllReservations } from "../../../data/reservas";
-import { getBackendUserById } from "../../../data/user";
-import { getBackendProductById } from "../../../data/products";
+import { cancelReservation, getAdminReservations } from "../../../data/reservas";
 
 
 export default function Agendamentos() {
 
-  const [reservationList, setReservationList] = useState(
-    getAllReservations().map((reservation) => {
-      const user = getBackendUserById(reservation.usuario_id);
-      const product = getBackendProductById(reservation.produto_id);
+  const [reservationList, setReservationList] = useState(getAdminReservations);
 
-      return {
-        id: reservation._id,
-        userName: user?.nome ?? "Usuário",
-        product: product?.nome ?? "Produto",
-        pickupDate: new Date(reservation.data_reserva).toLocaleDateString("pt-BR"),
-        pickupTime: new Date(reservation.data_reserva).toLocaleTimeString("pt-BR", {
-          hour: "2-digit",
-          minute: "2-digit",
-        }),
-        email: user?.email ?? "",
-        phone: user?.phone ?? "",
-      };
-    })
-  );
-
-  const navigate = useNavigate();
   const [isEditingSchedule, setIsEditingSchedule] = useState(false);
   const [selectedReservation, setSelectedReservation] = useState(null);
   const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);

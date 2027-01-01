@@ -1,23 +1,15 @@
-from servidor import app
 from unittest.mock import patch
-from tasks.tasks import enviar_email_sugestao
+
 import pytest
 
-@pytest.fixture
-def client():
-    app.config['TESTING'] = True
-    with app.test_client() as test_client:
-        yield test_client
-        
+from tasks.tasks import enviar_email_sugestao
+
 
 @patch("tasks.tasks.enviar_email_sugestao")
 def test_sugestao_email_sucesso(mock_task, client, monkeypatch):
     monkeypatch.setenv("CONTACT_EMAIL", "admin@teste.com")
 
-    response = client.post(
-        "/api/sugestoes",
-        json={"message": "Sugestão válida"}
-    )
+    response = client.post("/api/sugestoes", json={"message": "Sugestão válida"})
 
     mock_task.delay.assert_called_once_with("Sugestão válida", "admin@teste.com")
     assert response.status_code == 202

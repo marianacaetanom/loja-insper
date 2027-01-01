@@ -1,43 +1,20 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
-import { ThemeToggle } from '../../components/ui/ThemeToggle';
 import { ReservationModal } from '../../components/admin/ReservationModal';
-import { Package, AlertTriangle, Calendar, LogOut, ShoppingBag, TrendingUp, Info } from 'lucide-react';
+import { Package, AlertTriangle, Calendar, TrendingUp, Info } from 'lucide-react';
 import { Footer } from '../../components/layout/Footer';
 import { HeaderAdmin } from '../../components/layout/HeaderAdmin';
 import { useMemo } from "react";
-import { getAllReservations } from "../../../data/reservas";
-import { getBackendUserById } from "../../../data/user";
-import { getBackendProductById } from "../../../data/products";
+import { getAdminReservations } from "../../../data/reservas";
 import { getCurrentUser } from "../../../data/user";
 
 
 export default function Dashboard() {
   
   const currentUser = getCurrentUser();
-  const todayReservations = useMemo(() => {
-    return getAllReservations().map((reservation) => {
-      const user = getBackendUserById(reservation.usuario_id);
-      const product = getBackendProductById(reservation.produto_id);
+  const todayReservations = useMemo(() => getAdminReservations(), []);
 
-      return {
-        id: reservation._id,
-        client: user?.nome ?? "Usuário",
-        email: user?.email ?? "",
-        phone: user?.phone ?? "",
-        items: [product?.nome ?? "Produto"],
-        pickupTime: new Date(reservation.data_reserva).toLocaleTimeString("pt-BR", {
-          hour: "2-digit",
-          minute: "2-digit",
-        }),
-        pickupDate: new Date(reservation.data_reserva).toLocaleDateString("pt-BR"),
-      };
-    });
-  }, []);
-
-  const navigate = useNavigate();
   const [selectedReservation, setSelectedReservation] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -67,7 +44,7 @@ export default function Dashboard() {
               </div>
             </div>
             <p className="text-3xl font-bold text-foreground mb-2">
-              {getAllReservations().length}
+              {todayReservations.length}
             </p>
             <p className="text-sm text-muted-foreground">Produtos Vendidos Hoje</p>
             <div className="mt-3 pt-3 border-t border-border">

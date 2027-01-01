@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { User, LogOut, Settings, MessageSquarePlus, Shield } from 'lucide-react';
+import { User, LogOut, Settings, MessageSquarePlus } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { ThemeToggle } from '../ui/ThemeToggle';
 import logo from "../../../assets/logo-insper.png";

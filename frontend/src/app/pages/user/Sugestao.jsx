@@ -6,7 +6,6 @@ import { Button } from '../../components/ui/Button';
 import { MessageSquarePlus } from 'lucide-react';
 import { Footer } from '../../components/layout/Footer';
 import { isAuthenticated } from "../../utils/auth";
-import { currentUser } from "../../../data/user";
 import { currentUser as getCurrentUser } from "../../../data/user";
 
 export default function Sugestao() {

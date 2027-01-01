@@ -1,23 +1,27 @@
 import os
-from pymongo import MongoClient
+
 from flask import current_app, g
+from pymongo import MongoClient
+from pymongo.errors import PyMongoError
+
+
+def nome_banco():
+    return os.getenv("MONGO_DBNAME") or os.getenv("MONGO_DB_NAME") or "loja"
+
 
 def get_db():
-    if 'mongo' not in g:
-        uri = os.environ.get("MONGO_URI")
-        dbname = os.environ.get("MONGO_DBNAME", "loja")
-
-        print(f"Tentando conectar ao MongoDB: URI={uri}, DB={dbname}")
+    if "db" not in g:
         try:
-            client = MongoClient(uri, serverSelectionTimeoutMS=5000)
-            client.admin.command('ping')  # Test connection
-            print("Conexão MongoDB bem-sucedida!")
-            g.mongo = client
-            g.db = client[dbname]
-        except Exception as e:
-            print(f"Erro de conexão MongoDB: {e}")
+            g.mongo = MongoClient(os.getenv("MONGO_URI"), serverSelectionTimeoutMS=5000)
+            g.mongo.admin.command("ping")
+            g.db = g.mongo[nome_banco()]
+        except PyMongoError:
+            current_app.logger.error("Falha na conexão com o MongoDB")
             g.db = None
-        # Remove the extra client creation
-        # client = MongoClient(uri)
-
     return g.db
+
+
+def fechar_db(error=None):
+    client = g.pop("mongo", None)
+    if client is not None:
+        client.close()

@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Button } from "../../components/ui/Button";
 import { Input } from "../../components/ui/Input";
-import { ShoppingBag } from "lucide-react";
 import { getBackendUserByEmail } from "../../../data/user";
 import { signIn } from "../../utils/auth";
 import logo from "../../../assets/logo-insper.png";

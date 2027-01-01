@@ -1,13 +1,21 @@
-from flask import Blueprint, jsonify, session, request
-from banco import get_db
+from bson.errors import InvalidId
 from bson.objectid import ObjectId
-from services.services_user import buscar_perfil_usuario, cancelar_reserva,criar_reserva
+from flask import Blueprint, jsonify, request, session
+
+from banco import get_db
 from controller import processa_sugestao
+from services.reservas import serializar_reserva
+from services.services_user import (
+    buscar_perfil_usuario,
+    cancelar_reserva,
+    criar_reserva,
+)
 
-user_bp = Blueprint('user', __name__)
-sugestao_bp = Blueprint('sugestao', __name__)
+user_bp = Blueprint("user", __name__)
+sugestao_bp = Blueprint("sugestao", __name__)
 
-@user_bp.route('/', methods=['GET'])
+
+@user_bp.route("/", methods=["GET"])
 def homepage():
     db = get_db()
 
@@ -19,13 +27,13 @@ def homepage():
     return jsonify(produtos), 200
 
 
-@user_bp.route('/user/produto/<produto_id>', methods=['GET'])
+@user_bp.route("/user/produto/<produto_id>", methods=["GET"])
 def produto(produto_id):
     db = get_db()
 
     try:
         obj_id = ObjectId(produto_id)
-    except Exception:
+    except (InvalidId, TypeError):
         return {"erro": "Produto não encontrado"}, 404
 
     produto = db.produtos.find_one({"_id": obj_id})
@@ -38,9 +46,9 @@ def produto(produto_id):
     return jsonify(produto), 200
 
 
-@user_bp.route('/user/perfil', methods=['GET'])
+@user_bp.route("/user/perfil", methods=["GET"])
 def perfil_usuario():
-    usuario_id = session.get('usuario_id')
+    usuario_id = session.get("user_id") or session.get("usuario_id")
     if not usuario_id:
         return {"erro": "Usuário não autenticado"}, 401
 
@@ -51,6 +59,7 @@ def perfil_usuario():
         return perfil, 404
 
     return jsonify(perfil), 200
+
 
 @sugestao_bp.route("", methods=["POST"])
 def envia_sugestao():
@@ -63,16 +72,16 @@ def envia_sugestao():
     return jsonify(response), status
 
 
-@user_bp.route('/user/reserva/<reserva_id>/cancelar', methods=['POST'])
+@user_bp.route("/user/reserva/<reserva_id>/cancelar", methods=["POST"])
 def cancelar_reserva_usuario(reserva_id):
-    usuario_id = session.get('usuario_id')
+    usuario_id = session.get("user_id") or session.get("usuario_id")
     if not usuario_id:
         return {"erro": "Usuário não autenticado"}, 401
-    
+
     try:
         reserva_id = ObjectId(reserva_id)
-    except Exception:
-            return {"erro": "ID inválido"}, 400
+    except (InvalidId, TypeError):
+        return {"erro": "ID inválido"}, 400
 
     db = get_db()
     resultado = cancelar_reserva(db, usuario_id, reserva_id)
@@ -85,17 +94,20 @@ def cancelar_reserva_usuario(reserva_id):
 
     return jsonify(resultado)
 
-@user_bp.route('/reservas', methods=['POST'])
+
+@user_bp.route("/reservas", methods=["POST"])
 def criar_reserva_route():
     db = get_db()
 
     data = request.get_json()
 
+    if not isinstance(data, dict):
+        return {"erro": "JSON inválido"}, 400
     resultado = criar_reserva(
         db=db,
-        usuario_id=data.get("usuario_id"),
+        user_id=data.get("usuario_id", data.get("user_id")),
         produto_id=data.get("produto_id"),
-        data_retirada=data.get("data_retirada")
+        data_str=data.get("data_retirada", data.get("data")),
     )
 
     if "erro" in resultado:
@@ -103,13 +115,14 @@ def criar_reserva_route():
 
     return jsonify(resultado), 200
 
-@user_bp.route('/reservas/<reserva_id>', methods=['GET'])
+
+@user_bp.route("/reservas/<reserva_id>", methods=["GET"])
 def obter_reserva(reserva_id):
     db = get_db()
 
     try:
         obj_id = ObjectId(reserva_id)
-    except:
+    except (ValueError, TypeError, InvalidId):
         return {"erro": "ID inválido"}, 400
 
     reserva = db.reservas.find_one({"_id": obj_id})
@@ -117,20 +130,13 @@ def obter_reserva(reserva_id):
     if not reserva:
         return {"erro": "Reserva não encontrada"}, 404
 
-    reserva["_id"] = str(reserva["_id"])
-    reserva["usuario_id"] = str(reserva["usuario_id"])
-    reserva["produto_id"] = str(reserva["produto_id"])
-    reserva["data_retirada"] = reserva["data_retirada"].isoformat()
-
-    return jsonify(reserva), 200
+    return jsonify(serializar_reserva(reserva)), 200
 
 
-
-
-@user_bp.route('/configuracoes', methods=['POST'])
+@user_bp.route("/configuracoes", methods=["POST"])
 def configuracao():
 
-    user_id = session.get('user_id')
+    user_id = session.get("user_id")
     if not user_id:
         return {"erro": "Usuário não autenticado"}, 401
 
@@ -141,9 +147,14 @@ def configuracao():
     notificacoes_push = data.get("notificacoes_push")
     promocoes_email = data.get("promocoes_email")
 
-    db.users.update_one({'_id': ObjectId(user_id)},
-    {"$set": {"notificacoes_push": notificacoes_push, "promocoes_email": promocoes_email}})
-
+    db.users.update_one(
+        {"_id": ObjectId(user_id)},
+        {
+            "$set": {
+                "notificacoes_push": notificacoes_push,
+                "promocoes_email": promocoes_email,
+            }
+        },
+    )
 
     return {"sucesso": "dados atualizado com sucesso"}, 200
-

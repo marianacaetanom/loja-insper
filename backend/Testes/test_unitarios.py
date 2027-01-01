@@ -1,20 +1,19 @@
-from urllib import response
-from servidor import app
-from services.services_auth import valida_informacoes, alterar_senha
-from unittest.mock import patch, MagicMock
-import pytest   
-import json
-import requests
+from unittest.mock import MagicMock
+
+import pytest
+
+from services.services_auth import alterar_senha, valida_informacoes
+
 
 @pytest.fixture
 def mock_db():
-    #Simulação do banco de dados no MongoDB
+    # Simulação do banco de dados no MongoDB
     db = MagicMock()
     return db
 
 
 def test_email_al_insper_valido(mock_db):
-     #Email @al.insper.edu.br deve ser aceito   
+    # Email @al.insper.edu.br deve ser aceito
     mock_db.users.find_one.return_value = None  # usuário não existe ainda
 
     result, erro = valida_informacoes(
@@ -59,6 +58,7 @@ def test_email_hotmail_invalido(mock_db):
 
 # --- Testes dos outros critérios de valida_informacoes ---
 
+
 def test_senha_curta(mock_db):
     """Senha com menos de 8 caracteres deve ser rejeitada"""
     result, erro = valida_informacoes(
@@ -85,10 +85,7 @@ def test_alterar_senha_email_inexistente(mock_db):
     """Usuário já existente no banco deve ser rejeitado"""
     mock_db.users.find_one.return_value = None
 
-    result, erro = alterar_senha(
-        mock_db, "inexistente@al.insper.edu.br"
-    )
+    result, erro = alterar_senha(mock_db, "inexistente@al.insper.edu.br")
 
     assert result is None
     assert erro == "Este email não está cadastrado."
-

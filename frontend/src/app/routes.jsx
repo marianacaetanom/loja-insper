@@ -1,28 +1,17 @@
 import { createBrowserRouter, Navigate } from "react-router-dom";
 
-import Login from "./pages/user/Login";
 import Home from "./pages/user/Home";
-import ProductDetail from "./pages/user/ProductDetail";
-import Cadastro from "./pages/user/Cadastro";
-import Perfil from "./pages/user/Perfil";
-import Configuracoes from "./pages/user/Configuracoes";
-import Sugestao from "./pages/user/Sugestao";
-import Historico from "./pages/user/Historico";
-import RecuperarSenha from "./pages/user/RecuperarSenha";
 
-import Dashboard from "./pages/admin/Dashboard";
-import Agendamentos from "./pages/admin/Agendamentos";
-import Produtos from "./pages/admin/Produtos";
-import CadastrarProduto from "./pages/admin/CadastrarProduto";
-import EditarProduto from "./pages/admin/EditarProduto";
 
 import RequireAuth from "./components/auth/RequireAuth";
 import RequireAdmin from "./components/auth/RequireAdmin";
 
+const pageComponent = ({ default: Component }) => ({ Component });
+
 export const router = createBrowserRouter([
   {
     path: "/login",
-    element: <Login />,
+    lazy: () => import("./pages/user/Login").then(pageComponent),
   },
   {
     path: "/",
@@ -30,34 +19,34 @@ export const router = createBrowserRouter([
   },
   {
     path: "/cadastro",
-    element: <Cadastro />,
+    lazy: () => import("./pages/user/Cadastro").then(pageComponent),
   },
   {
     path: "/recuperar-senha",
-    element: <RecuperarSenha />,
+    lazy: () => import("./pages/user/RecuperarSenha").then(pageComponent),
   },
   {
     element: <RequireAuth />,
     children: [
       {
         path: "/produto/:id",
-        element: <ProductDetail />,
+        lazy: () => import("./pages/user/ProductDetail").then(pageComponent),
       },
       {
         path: "/perfil",
-        element: <Perfil />,
+        lazy: () => import("./pages/user/Perfil").then(pageComponent),
       },
       {
         path: "/configuracoes",
-        element: <Configuracoes />,
+        lazy: () => import("./pages/user/Configuracoes").then(pageComponent),
       },
       {
         path: "/sugestao",
-        element: <Sugestao />,
+        lazy: () => import("./pages/user/Sugestao").then(pageComponent),
       },
       {
         path: "/historico",
-        element: <Historico />,
+        lazy: () => import("./pages/user/Historico").then(pageComponent),
       },
     ],
   },
@@ -71,23 +60,23 @@ export const router = createBrowserRouter([
       },
       {
         path: "dashboard",
-        element: <Dashboard />,
+        lazy: () => import("./pages/admin/Dashboard").then(pageComponent),
       },
       {
         path: "agendamentos",
-        element: <Agendamentos />,
+        lazy: () => import("./pages/admin/Agendamentos").then(pageComponent),
       },
       {
         path: "produtos",
-        element: <Produtos />,
+        lazy: () => import("./pages/admin/Produtos").then(pageComponent),
       },
       {
         path: "produtos/cadastrar",
-        element: <CadastrarProduto />,
+        lazy: () => import("./pages/admin/CadastrarProduto").then(pageComponent),
       },
       {
         path: "produtos/editar/:id",
-        element: <EditarProduto />,
+        lazy: () => import("./pages/admin/EditarProduto").then(pageComponent),
       },
     ],
   },
