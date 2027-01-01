@@ -1,3 +1,4 @@
+import { loginAdmin } from "./adminSession.js";
 import { localUsers, matchesPassword, saveAccount } from "./localAccounts.js";
 import { backendUsers } from "./fixtures/user.js";
 export { backendUsers };
@@ -21,16 +22,18 @@ export const getBackendUserByEmail = (email) => {
   );
 };
 
+export const USER_ID_KEY = "insper_user_logged_id";
+
 export const getCurrentUserId = () => {
-  return localStorage.getItem("insper_user_logged_id");
+  return localStorage.getItem(USER_ID_KEY);
 };
 
 export const setCurrentUserId = (id) => {
-  localStorage.setItem("insper_user_logged_id", id);
+  localStorage.setItem(USER_ID_KEY, id);
 };
 
 export const clearCurrentUserId = () => {
-  localStorage.removeItem("insper_user_logged_id");
+  localStorage.removeItem(USER_ID_KEY);
 };
 
 export const getCurrentBackendUser = () => {
@@ -70,7 +73,7 @@ export async function registerUser(email, password, name) {
 export async function authenticateUser(email, password) {
   const user = getBackendUserByEmail(email);
   if (!user || !password) return null;
-  // Os perfis de exemplo mantêm o acesso de demonstração existente.
+  if (user.isAdmin) return (await loginAdmin(user.email, password)) ? user : null;
   if (backendUsers.includes(user)) return user;
   return (await matchesPassword(user._id, password)) ? user : null;
 }

@@ -3,7 +3,6 @@ from bson.objectid import ObjectId
 from flask import Blueprint, jsonify, request, session
 
 from banco import get_db
-from controller import processa_sugestao
 from services.reservas import serializar_reserva
 from services.services_user import (
     buscar_perfil_usuario,
@@ -12,7 +11,6 @@ from services.services_user import (
 )
 
 user_bp = Blueprint("user", __name__)
-sugestao_bp = Blueprint("sugestao", __name__)
 
 
 @user_bp.route("/", methods=["GET"])
@@ -59,17 +57,6 @@ def perfil_usuario():
         return perfil, 404
 
     return jsonify(perfil), 200
-
-
-@sugestao_bp.route("", methods=["POST"])
-def envia_sugestao():
-    data = request.get_json(silent=True)
-
-    if not isinstance(data, dict):
-        return jsonify({"error": "JSON inválido"}), 400
-
-    response, status = processa_sugestao(data)
-    return jsonify(response), status
 
 
 @user_bp.route("/user/reserva/<reserva_id>/cancelar", methods=["POST"])

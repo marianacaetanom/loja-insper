@@ -1,4 +1,5 @@
 import os
+import secrets
 
 import cloudinary
 from flask_cors import CORS
@@ -10,7 +11,9 @@ def configurar_app(app):
     )
 
     app.config.from_mapping(
-        SECRET_KEY=os.environ.get("SECRET_KEY", "dev-secret-key"),
+        SECRET_KEY=os.getenv("SECRET_KEY") or secrets.token_hex(32),
+        SESSION_COOKIE_SAMESITE="Lax",
+        SESSION_COOKIE_SECURE=os.getenv("SESSION_COOKIE_SECURE") == "true",
         JSON_SORT_KEYS=False,
     )
 

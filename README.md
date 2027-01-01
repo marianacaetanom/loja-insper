@@ -48,12 +48,28 @@ python -m pip install -r requirements.txt
 
 Configure um arquivo local `backend/.env` com `MONGO_URI`, `MONGO_DBNAME` e uma `SECRET_KEY` própria. Consulte [configuracao.py](backend/configuracao.py) para os parâmetros de e-mail e Cloudinary e [celery_app.py](backend/celery_app.py) para o Redis.
 
-Use `python servidor.py` para iniciar a API. Para processar a fila, configure `REDIS_URL` e rode `celery -A celery_app worker` em outro terminal dentro de `backend`. Configure `CONTACT_EMAIL` para sugestões.
+### Sugestões e acesso administrativo
+
+Com o MongoDB em execução, configure a senha administrativa no terminal do backend. Use pelo menos 12 caracteres. O comando também permite trocar a senha e invalidar sessões administrativas anteriores.
+
+```bash
+python -m flask --app servidor configurar-admin
+python servidor.py
+```
+
+Entre no site com `joao.silva@insper.edu.br` e a senha definida no terminal. Abra **Sugestões** no painel. O Vite encaminha `/api` para `http://127.0.0.1:5000`. Para usar outra porta, execute, por exemplo, `API_TARGET=http://127.0.0.1:5001 npm run dev` em `frontend` e `python -m flask --app servidor run --port 5001` em `backend`.
+
+- O formulário envia nome e mensagem para `POST /api/sugestoes`. O Flask grava a data em UTC na coleção `sugestoes`. O envio aceita até 1000 caracteres. Como a conta do cliente ainda é local, o nome é informado pelo navegador e a API de envio é pública.
+- A listagem em `GET /api/sugestoes` exige sessão administrativa do Flask. A sessão começa e termina por `POST` e `DELETE` em `/api/sugestoes/sessao`. As credenciais administrativas ficam na coleção `administradores`.
+- Mensagens antigas salvas apenas no navegador não são enviadas automaticamente. A caixa compartilhada mostra as novas mensagens gravadas no MongoDB.
+- O aviso por e-mail é opcional. Para ativá-lo, configure `CONTACT_EMAIL`, SMTP e `REDIS_URL`, e execute `celery -A celery_app worker` em outro terminal dentro de `backend`. Deixe `CONTACT_EMAIL` vazio para usar somente o painel.
+
+Para publicar, use HTTPS e encaminhe `/api/*` na mesma origem do frontend para o Flask, incluindo cookies e os métodos GET, POST e DELETE. A hospedagem estática no S3 sozinha não executa a API. Configure `SESSION_COOKIE_SECURE=true` em HTTPS e use a mesma `SECRET_KEY` privada em todas as instâncias. Sem essa chave, reiniciar o servidor encerra as sessões.
 
 ## Organização e validação
 
 - A fábrica `criar_app(config)` registra as rotas e aceita configurações de teste. O MongoDB usa `MONGO_DBNAME` e aceita `MONGO_DB_NAME` como alternativa.
-- O React usa os dados de exemplo em `frontend/src/data/fixtures` e persiste a sessão local e as reservas no navegador. Cadastro e edição de produtos compartilham `ProductEditor` e simulam o envio. Uma futura integração HTTP precisa alinhar a origem do Vite com o CORS da API e o envio de imagens com o formato multipart.
+- O React usa os dados de exemplo em `frontend/src/data/fixtures` e persiste a sessão local e as reservas no navegador. Cadastro e edição de produtos compartilham `ProductEditor` e simulam o envio.
 - Em `backend`, execute `python -m pytest Testes`. A suíte usa MongoDB em memória e substitui chamadas externas.
 - Em `frontend`, execute `npm test`, `npm run lint` e `npm run build`. Os testes de dados usam o executor nativo do Node. O ambiente validado usa Node 24 e Python 3.13.
 

@@ -13,24 +13,26 @@ import { currentUser as getCurrentUser } from "../../../data/user";
 export default function Sugestao() {
   const show = useFeedback();
   const navigate = useNavigate();
+  const [sending, setSending] = useState(false);
   const [suggestion, setSuggestion] = useState("");
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!suggestion.trim()) return;
+    if (sending || !suggestion.trim()) return;
+    setSending(true);
     try {
-      submitSuggestion(suggestion);
+      await submitSuggestion(suggestion);
     } catch {
+      setSending(false);
       await show(
         "Não foi possível salvar sua sugestão. Seu texto foi mantido para você tentar novamente.",
         { title: "Falha no envio", info: true },
       );
       return;
     }
-    await show(
-      "A mensagem está disponível no painel administrativo deste navegador.",
-      { title: "Sugestão enviada" },
-    );
+    await show("A equipe da loja já pode consultar sua mensagem.", {
+      title: "Sugestão enviada",
+    });
     setSuggestion("");
     navigate("/");
   };
@@ -67,6 +69,7 @@ export default function Sugestao() {
               <textarea
                 id="suggestion"
                 maxLength={MAX_LENGTH}
+                disabled={sending}
                 value={suggestion}
                 onChange={(e) => setSuggestion(e.target.value)}
                 placeholder="Digite aqui sua sugestão de produto, melhoria ou qualquer outro feedback..."
@@ -74,13 +77,13 @@ export default function Sugestao() {
                 required
               />
               <p className="text-xs text-muted-foreground mt-2">
-                Nesta demonstração, o administrador vê seu nome e a mensagem
-                apenas neste navegador.
+                A equipe da loja receberá seu nome e sua mensagem.
               </p>
             </div>
 
             <div className="flex gap-3">
               <Button
+                disabled={sending}
                 type="button"
                 variant="outline"
                 className="w-full"
@@ -89,11 +92,11 @@ export default function Sugestao() {
                 Cancelar
               </Button>
               <Button
-                disabled={!suggestion.trim()}
+                disabled={sending || !suggestion.trim()}
                 type="submit"
                 className="w-full"
               >
-                Enviar Sugestão
+                {sending ? "Enviando…" : "Enviar Sugestão"}
               </Button>
             </div>
           </form>

@@ -43,7 +43,7 @@ export default function Login() {
       navigate(user.isAdmin ? "/admin/dashboard" : "/");
     } catch {
       setError(
-        "Não foi possível acessar a conta neste navegador. Verifique as permissões de armazenamento e use localhost ou HTTPS.",
+        "Não foi possível entrar. Confira a conexão com o servidor e a configuração da conta.",
       );
     } finally {
       setBusy(false);

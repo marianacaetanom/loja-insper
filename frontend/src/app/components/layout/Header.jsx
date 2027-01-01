@@ -1,10 +1,10 @@
+import { SignOutButton } from "../auth/SignOutButton";
 import { StoreHours } from "./StoreHours";
 import { Link, useNavigate } from "react-router-dom";
-import { User, LogOut, MessageSquarePlus } from "lucide-react";
+import { User, MessageSquarePlus } from "lucide-react";
 import { Button } from "../ui/Button";
 import { ThemeToggle } from "../ui/ThemeToggle";
 import logoTextLight from "../../../assets/loja-insper.png";
-import { signOut } from "../../utils/auth";
 
 export const Header = ({ isLoggedIn = false }) => {
   const navigate = useNavigate();
@@ -49,19 +49,7 @@ export const Header = ({ isLoggedIn = false }) => {
                   <span className="hidden sm:inline">Perfil</span>
                 </Button>
 
-                <Button
-                  aria-label="Sair"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    signOut();
-                    navigate("/login");
-                  }}
-                  className="sign-out"
-                >
-                  <LogOut className="w-4 h-4" />
-                  <span className="hidden sm:inline">Sair</span>
-                </Button>
+                <SignOutButton />
               </>
             ) : (
               <Button size="sm" onClick={() => navigate("/login")}>

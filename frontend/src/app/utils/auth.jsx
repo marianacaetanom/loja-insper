@@ -1,3 +1,4 @@
+import { logoutAdmin } from "../../data/adminSession";
 import {
   clearCurrentUserId,
   getCurrentBackendUser,
@@ -9,7 +10,9 @@ export const signIn = (userId) => {
 };
 
 export const signOut = () => {
+  const isAdmin = getCurrentBackendUser()?.isAdmin;
   clearCurrentUserId();
+  if (isAdmin) logoutAdmin();
 };
 
 export const isAuthenticated = () => {

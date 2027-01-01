@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MessageSquareText } from "lucide-react";
 import { HeaderAdmin } from "../../components/layout/HeaderAdmin";
 import { Footer } from "../../components/layout/Footer";
 import { Card } from "../../components/ui/Card";
+import { Link } from "react-router-dom";
 import { Button } from "../../components/ui/Button";
 import { getAdminSuggestions } from "../../../data/suggestions";
 
@@ -11,16 +12,28 @@ const dateFormat = new Intl.DateTimeFormat("pt-BR", {
   timeStyle: "short",
 });
 
-function loadSuggestions() {
-  try {
-    return getAdminSuggestions();
-  } catch {
-    return null;
-  }
-}
-
 export default function Sugestoes() {
-  const [items, setItems] = useState(loadSuggestions);
+  const [items, setItems] = useState(null);
+  const [error, setError] = useState("");
+  const [attempt, retry] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    getAdminSuggestions(controller.signal)
+      .then((data) => {
+        if (!controller.signal.aborted) setItems(data);
+      })
+      .catch((err) => {
+        if (!controller.signal.aborted)
+          setError(
+            err.message.startsWith("Sessão")
+              ? err.message
+              : "Não foi possível carregar as sugestões.",
+          );
+      });
+    return () => controller.abort();
+  }, [attempt]);
+
   return (
     <div className="min-h-screen bg-muted/50">
       <HeaderAdmin />
@@ -35,17 +48,32 @@ export default function Sugestoes() {
           )}
         </div>
         <p className="text-center text-muted-foreground mb-6">
-          Mensagens recebidas neste navegador, da mais recente à mais antiga.
+          Sugestões enviadas pelos usuários, da mais recente à mais antiga.
         </p>
-        {items === null ? (
+        {error ? (
           <Card className="p-6 text-center">
             <p role="alert" className="mb-4">
-              Não foi possível carregar as sugestões.
+              {error}
             </p>
-            <Button onClick={() => setItems(loadSuggestions())}>
-              Tentar novamente
-            </Button>
+            {error.startsWith("Sessão") ? (
+              <Link className="text-primary underline" to="/login">
+                Entrar novamente
+              </Link>
+            ) : (
+              <Button
+                onClick={() => {
+                  setError("");
+                  retry((n) => n + 1);
+                }}
+              >
+                Tentar novamente
+              </Button>
+            )}
           </Card>
+        ) : !items ? (
+          <p role="status" className="text-center">
+            Carregando sugestões…
+          </p>
         ) : items.length === 0 ? (
           <Card className="p-8 text-center text-muted-foreground">
             Nenhuma sugestão recebida ainda.

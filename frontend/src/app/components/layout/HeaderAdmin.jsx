@@ -1,15 +1,14 @@
+import { SignOutButton } from "../auth/SignOutButton";
 import { Link, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
   CalendarDays,
   Package,
   MessageSquareText,
-  LogOut,
 } from "lucide-react";
 import { Button } from "../ui/Button";
 import { ThemeToggle } from "../ui/ThemeToggle";
 import logoTextLight from "../../../assets/loja-insper.png";
-import { signOut } from "../../utils/auth";
 
 export const HeaderAdmin = () => {
   const navigate = useNavigate();
@@ -18,7 +17,7 @@ export const HeaderAdmin = () => {
     <header className="bg-background/95 backdrop-blur-sm border-b border-border sticky top-0 z-50 shadow-sm">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-18">
-          <Link to="/" className="min-w-0 mr-3">
+          <Link to="/admin/dashboard" className="min-w-0 mr-3">
             <img
               src={logoTextLight}
               alt="Loja Insper"
@@ -71,19 +70,7 @@ export const HeaderAdmin = () => {
               <span className="hidden md:inline">Sugestões</span>
             </Button>
 
-            <Button
-              aria-label="Sair"
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                signOut();
-                navigate("/login");
-              }}
-              className="sign-out"
-            >
-              <LogOut className="w-4 h-4" />
-              <span className="hidden sm:inline">Sair</span>
-            </Button>
+            <SignOutButton />
           </nav>
         </div>
       </div>
