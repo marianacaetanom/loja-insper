@@ -30,7 +30,10 @@ const readReservationsFromStorage = () => {
 
   if (!raw) {
     const initialReservations = getInitialReservations();
-    storage.setItem(RESERVATIONS_STORAGE_KEY, JSON.stringify(initialReservations));
+    storage.setItem(
+      RESERVATIONS_STORAGE_KEY,
+      JSON.stringify(initialReservations),
+    );
     return initialReservations;
   }
 
@@ -39,7 +42,10 @@ const readReservationsFromStorage = () => {
     return Array.isArray(parsed) ? parsed : getInitialReservations();
   } catch {
     const initialReservations = getInitialReservations();
-    storage.setItem(RESERVATIONS_STORAGE_KEY, JSON.stringify(initialReservations));
+    storage.setItem(
+      RESERVATIONS_STORAGE_KEY,
+      JSON.stringify(initialReservations),
+    );
     return initialReservations;
   }
 };
@@ -64,7 +70,7 @@ export const saveReservation = (reservation) => {
 export const cancelReservation = (reservationId) => {
   const currentReservations = readReservationsFromStorage();
   const nextReservations = currentReservations.filter(
-    (reservation) => reservation._id !== reservationId
+    (reservation) => reservation._id !== reservationId,
   );
 
   writeReservationsToStorage(nextReservations);
@@ -92,19 +98,21 @@ const formatTimeLabel = (value) => {
 
 export const getBackendReservationsByUserId = (usuarioId) => {
   return getAllReservations().filter(
-    (reservation) => reservation.usuario_id === usuarioId
+    (reservation) => reservation.usuario_id === usuarioId,
   );
 };
 
 export const getBackendActiveReservationsByUserId = (usuarioId) => {
   return getBackendReservationsByUserId(usuarioId).filter(
-    (reservation) => reservation.status === "ativa"
+    (reservation) => reservation.status === "ativa",
   );
 };
 
 export const mapBackendReservationToUi = (reservation) => {
   const backendProduct = getBackendProductById(reservation.produto_id);
-  const uiProduct = backendProduct ? mapBackendProductToUi(backendProduct) : null;
+  const uiProduct = backendProduct
+    ? mapBackendProductToUi(backendProduct)
+    : null;
 
   return {
     id: reservation._id,
@@ -131,16 +139,23 @@ export const mapBackendReservationToUi = (reservation) => {
 };
 
 export const getReservationsForUserUi = (usuarioId) => {
-  return getBackendReservationsByUserId(usuarioId).map(mapBackendReservationToUi);
+  return getBackendReservationsByUserId(usuarioId).map(
+    mapBackendReservationToUi,
+  );
 };
 
 export const getActiveReservationsForUserUi = (usuarioId) => {
   return getBackendActiveReservationsByUserId(usuarioId).map(
-    mapBackendReservationToUi
+    mapBackendReservationToUi,
   );
 };
 
-export const createReservation = ({ userId, productId, quantity, scheduledAt }) => {
+export const createReservation = ({
+  userId,
+  productId,
+  quantity,
+  scheduledAt,
+}) => {
   const reservation = {
     _id: `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
     usuario_id: userId,
@@ -160,14 +175,17 @@ export function getAdminReservations() {
   return getAllReservations().map((reservation) => {
     const user = getBackendUserById(reservation.usuario_id);
     const product = getBackendProductById(reservation.produto_id);
-    const name = user?.nome ?? "Usuário";
+    const name =
+      user?.nome &&
+      !user.nome.includes("@") &&
+      user.nome !== user.email?.split("@")[0]
+        ? user.nome
+        : "Nome não informado";
     const item = product?.nome ?? "Produto";
     return {
       id: reservation._id,
       userName: name,
       client: name,
-      email: user?.email ?? "",
-      phone: user?.phone ?? "",
       product: item,
       items: [item],
       pickupDate: formatDateLabel(reservation.data_reserva),

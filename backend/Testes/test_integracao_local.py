@@ -17,7 +17,9 @@ def banco(monkeypatch):
 
 
 def test_reserva_do_perfil_ao_cancelamento(client, banco):
-    usuario = banco.users.insert_one({"nome": "Ana"}).inserted_id
+    usuario = banco.users.insert_one(
+        {"nome": "Ana Silva", "email": "ana@example.org"}
+    ).inserted_id
     produto = banco.produtos.insert_one({"nome": "Livro", "quantidade": 1}).inserted_id
     dados = {
         "usuario_id": str(usuario),
@@ -29,7 +31,8 @@ def test_reserva_do_perfil_ao_cancelamento(client, banco):
     assert client.post("/reservas", json=dados).status_code == 200
     assert client.post("/reservas", json=dados).json["erro"] == "Produto esgotado"
     reserva = client.get("/reservas?status=ativa").json[0]
-    assert reserva["usuario"]["nome"] == "Ana"
+    assert reserva["usuario"]["nome"] == "Ana Silva"
+    assert "email" not in reserva["usuario"]
     assert reserva["produto"]["titulo"] == "Livro"
     assert client.get("/user/perfil").json["pendentes"][0]["id"] == reserva["_id"]
     assert client.post(f"/user/reserva/{reserva['_id']}/cancelar").status_code == 200

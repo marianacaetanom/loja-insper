@@ -1,3 +1,4 @@
+import { NameFields } from "../../components/auth/NameFields";
 import { registerUser } from "../../../data/user";
 import { useFeedback } from "../../components/ui/feedback";
 import { AuthLayout } from "../../components/auth/AuthLayout";
@@ -27,7 +28,11 @@ export default function Cadastro() {
     if (saving) return;
     setSaving(true);
     try {
-      const created = await registerUser(email, password, acceptPromotions);
+      const { firstName, lastName } = e.currentTarget.elements;
+      const created = await registerUser(email, password, acceptPromotions, {
+        firstName: firstName.value,
+        lastName: lastName.value,
+      });
       if (!created) {
         await show("Este e-mail já está cadastrado. Entre com sua senha.", {
           title: "Conta existente",
@@ -52,6 +57,7 @@ export default function Cadastro() {
   return (
     <AuthLayout register>
       <form onSubmit={handleSubmit} className="space-y-4">
+        <NameFields />
         <Input
           label="Email"
           type="email"

@@ -1,3 +1,5 @@
+import { NameFields } from "../../components/auth/NameFields";
+import { updateLocalName } from "../../../data/localAccounts";
 import { ProductImage } from "../../components/product/ProductImage";
 import { useFeedback } from "../../components/ui/feedback";
 import { useState } from "react";
@@ -27,6 +29,21 @@ export default function Perfil() {
 
   const handleSave = async (e) => {
     e.preventDefault();
+    if (currentUser.isLocal) {
+      const { firstName, lastName } = e.currentTarget.elements;
+      try {
+        updateLocalName(currentUser.id, {
+          firstName: firstName.value,
+          lastName: lastName.value,
+        });
+      } catch {
+        await show("Confira o nome e o sobrenome e tente novamente.", {
+          title: "Não foi possível salvar",
+          info: true,
+        });
+        return;
+      }
+    }
     await show("Informações atualizadas com sucesso!");
     setIsEditing(false);
   };
@@ -70,6 +87,12 @@ export default function Perfil() {
             </div>
 
             <form onSubmit={handleSave} className="space-y-4">
+              {isEditing && currentUser.isLocal && (
+                <NameFields
+                  firstName={currentUser.firstName}
+                  lastName={currentUser.lastName}
+                />
+              )}
               <Input
                 label="Email"
                 type="email"

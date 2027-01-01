@@ -1,13 +1,5 @@
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  X,
-  AlertTriangle,
-  User,
-  Mail,
-  Phone,
-  Calendar,
-  Clock,
-} from "lucide-react";
+import { X, AlertTriangle, User, Calendar, Clock } from "lucide-react";
 
 export const CancellationModal = ({
   isOpen,
@@ -18,8 +10,6 @@ export const CancellationModal = ({
   if (!reservation) return null;
 
   const clientName = reservation.client || reservation.userName || "Cliente";
-  const email = reservation.email || "Não informado";
-  const phone = reservation.phone || "Não informado";
   const product = reservation.product || "Reserva";
   const date = reservation.pickupDate || "—";
   const time = reservation.pickupTime || "—";
@@ -102,32 +92,6 @@ export const CancellationModal = ({
                         Produto
                       </p>
                       <p className="text-sm text-muted-foreground">{product}</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="flex items-start gap-3">
-                    <div className="mt-0.5 rounded-lg bg-primary/10 p-2 text-primary">
-                      <Mail className="h-4 w-4" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold text-foreground">
-                        Email
-                      </p>
-                      <p className="text-sm text-muted-foreground">{email}</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <div className="mt-0.5 rounded-lg bg-primary/10 p-2 text-primary">
-                      <Phone className="h-4 w-4" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold text-foreground">
-                        Celular
-                      </p>
-                      <p className="text-sm text-muted-foreground">{phone}</p>
                     </div>
                   </div>
                 </div>

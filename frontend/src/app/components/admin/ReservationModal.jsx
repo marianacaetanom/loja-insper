@@ -54,12 +54,6 @@ export const ReservationModal = ({ isOpen, onClose, reservation }) => {
                     <p className="text-sm text-foreground">
                       {reservation.client}
                     </p>
-                    <p className="text-sm text-muted-foreground">
-                      {reservation.email}
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      {reservation.phone}
-                    </p>
                   </div>
                 </div>
 

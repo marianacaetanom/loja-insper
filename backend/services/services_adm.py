@@ -147,7 +147,7 @@ def buscar_reservas(db, status=None):
         usuario_id = reserva.get("usuario_id", reserva.get("user_id"))
         produto_id = reserva.get("produto_id")
 
-        usuario = db.users.find_one({"_id": usuario_id})
+        usuario = db.users.find_one({"_id": usuario_id}, {"nome": 1})
         produto = db.produtos.find_one({"_id": produto_id})
 
         reserva = serializar_reserva(reserva)
@@ -156,7 +156,6 @@ def buscar_reservas(db, status=None):
             reserva["usuario"] = {
                 "id": usuario["_id"],
                 "nome": usuario.get("nome"),
-                "email": usuario.get("email"),
             }
         else:
             reserva["usuario"] = None

@@ -33,7 +33,25 @@ async function derivePassword(password, salt) {
   return Array.from(new Uint8Array(bits));
 }
 
-export async function saveAccount(email, password, promotions) {
+function nameFields({ firstName, lastName }) {
+  const given = firstName?.trim().replace(/\s+/g, " ");
+  const family = lastName?.trim().replace(/\s+/g, " ");
+  if (!given || !family || given.includes("@") || family.includes("@")) {
+    throw new Error("Informe nome e sobrenome.");
+  }
+  return { firstName: given, lastName: family, nome: given + " " + family };
+}
+
+export function updateLocalName(id, name) {
+  const accounts = readAccounts();
+  const account = accounts.find(({ profile }) => profile._id === id);
+  if (!account) throw new Error("Conta não encontrada");
+  Object.assign(account.profile, nameFields(name));
+  window.localStorage.setItem(KEY, JSON.stringify(accounts));
+}
+
+export async function saveAccount(email, password, promotions, name) {
+  const fields = nameFields(name);
   const salt = Array.from(crypto.getRandomValues(new Uint8Array(16)));
   const digest = await derivePassword(password, salt);
   const accounts = readAccounts();
@@ -41,7 +59,7 @@ export async function saveAccount(email, password, promotions) {
   const profile = {
     _id: crypto.randomUUID(),
     email,
-    nome: email.split("@")[0],
+    ...fields,
     notificacoes_push: false,
     promocoes_email: promotions,
     isAdmin: false,
