@@ -1,16 +1,23 @@
+import { localUsers, matchesPassword, saveAccount } from "./localAccounts.js";
 import { backendUsers } from "./fixtures/user.js";
 export { backendUsers };
 
 export const getBackendUserById = (id) => {
-  return backendUsers.find((user) => user._id === id) ?? null;
+  return (
+    backendUsers.find((user) => user._id === id) ??
+    localUsers().find((user) => user._id === id) ??
+    null
+  );
 };
 
 export const getBackendUserByEmail = (email) => {
   const normalizedEmail = email.trim().toLowerCase();
   return (
     backendUsers.find(
-      (user) => user.email.trim().toLowerCase() === normalizedEmail
-    ) ?? null
+      (user) => user.email.trim().toLowerCase() === normalizedEmail,
+    ) ??
+    localUsers().find((user) => user.email === normalizedEmail) ??
+    null
   );
 };
 
@@ -51,3 +58,18 @@ export const currentUser = getCurrentUser;
 export const isCurrentUserAdmin = () => {
   return Boolean(getCurrentBackendUser()?.isAdmin);
 };
+
+export async function registerUser(email, password, promotions) {
+  const normalized = email.trim().toLowerCase();
+  if (!normalized || !password || getBackendUserByEmail(normalized))
+    return false;
+  return saveAccount(normalized, password, promotions);
+}
+
+export async function authenticateUser(email, password) {
+  const user = getBackendUserByEmail(email);
+  if (!user || !password) return null;
+  // Os perfis de exemplo mantêm o acesso de demonstração existente.
+  if (backendUsers.includes(user)) return user;
+  return (await matchesPassword(user._id, password)) ? user : null;
+}

@@ -1,3 +1,4 @@
+import { ProductImage } from "../../components/product/ProductImage";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import ReactSlick from "react-slick";
@@ -11,15 +12,15 @@ import "slick-carousel/slick/slick-theme.css";
 const Slider = ReactSlick.default ?? ReactSlick;
 
 const lightCarouselThemes = [
-  { bg: "#3ACC9F", fg: "#0E171D" },
-  { bg: "#FFE066", fg: "#0E171D" },
-  { bg: "#0E171D", fg: "#FFFFFF" },
+  { bg: "#9DE2CA", fg: "#0E171D" },
+  { bg: "#FFE39A", fg: "#0E171D" },
+  { bg: "#20364D", fg: "#FFFFFF" },
 ];
 
 const darkCarouselThemes = [
-  { bg: "#0E171D", fg: "#EDEDED" },
-  { bg: "#0c180c", fg: "#EDEDED" },
-  { bg: "#1d130e", fg: "#FFFFFF" },
+  { bg: "#173C36", fg: "#EDEDED" },
+  { bg: "#483A20", fg: "#EDEDED" },
+  { bg: "#172B42", fg: "#FFFFFF" },
 ];
 
 export const ProductCarousel = ({ products }) => {
@@ -53,23 +54,14 @@ export const ProductCarousel = ({ products }) => {
   const getSlideTheme = (index) =>
     carouselThemes[index % carouselThemes.length];
 
+  const [active, setActive] = useState(0);
   const settings = {
-    dots: true,
-    infinite: true,
+    infinite: products.length > 1,
     speed: 500,
-    slidesToShow: 1,
-    slidesToScroll: 1,
-    autoplay: true,
+    autoplay: products.length > 1,
     autoplaySpeed: 5000,
     arrows: false,
-    appendDots: (dots) => (
-      <div className="absolute bottom-6">
-        <ul className="flex gap-2">{dots}</ul>
-      </div>
-    ),
-    customPaging: () => (
-      <div className="w-2.5 h-2.5 bg-white/40 rounded-full hover:bg-white/60 transition-all duration-300 cursor-pointer" />
-    ),
+    afterChange: setActive,
   };
 
   return (
@@ -87,13 +79,14 @@ export const ProductCarousel = ({ products }) => {
                   backgroundColor: theme.bg,
                   color: theme.fg,
                   "--foreground": theme.fg,
+                  "--offer-accent": isDarkMode || theme.fg === "#FFFFFF" ? "#FFACAB" : "#A51325",
                 }}
               >
                 <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-transparent pointer-events-none" />
-                <div className="grid md:grid-cols-2 gap-6 p-6 md:p-8 relative z-10">
+                <div className="grid items-center md:grid-cols-2 gap-6 p-6 md:p-8 relative z-10">
                   <div className="flex flex-col justify-center order-2 md:order-1">
                     <div className="flex items-center gap-3 mb-3">
-                      <span className="text-primary font-semibold text-sm md:text-base">
+                      <span className="text-[color:var(--offer-accent)] font-semibold text-sm md:text-base">
                         DESTAQUE
                       </span>
                       {product.discount && product.discount > 0 && (
@@ -116,15 +109,15 @@ export const ProductCarousel = ({ products }) => {
                       {product.originalPrice &&
                       product.originalPrice > product.price ? (
                         <>
-                          <span className="text-base md:text-lg text-muted-foreground line-through">
+                          <span className="text-base md:text-lg opacity-75 line-through">
                             R$ {product.originalPrice.toFixed(2)}
                           </span>
-                          <span className="text-3xl md:text-4xl font-bold text-primary">
+                          <span className="text-3xl md:text-4xl font-bold text-[color:var(--offer-accent)]">
                             R$ {product.price.toFixed(2)}
                           </span>
                         </>
                       ) : (
-                        <span className="text-3xl md:text-4xl font-bold text-primary">
+                        <span className="text-3xl md:text-4xl font-bold text-[color:var(--offer-accent)]">
                           R$ {product.price.toFixed(2)}
                         </span>
                       )}
@@ -138,8 +131,8 @@ export const ProductCarousel = ({ products }) => {
                     </Button>
                   </div>
 
-                  <div className="rounded-lg overflow-hidden relative group/image order-1 md:order-2 h-64 md:h-auto">
-                    <img
+                  <div className="rounded-lg overflow-hidden relative group/image order-1 md:order-2 h-52 md:h-80">
+                    <ProductImage
                       src={product.image}
                       alt={product.name}
                       className="w-full h-full object-cover transition-transform duration-700 group-hover/image:scale-105"
@@ -153,19 +146,35 @@ export const ProductCarousel = ({ products }) => {
         })}
       </Slider>
 
-      <button
-        onClick={() => sliderRef.current?.slickPrev()}
-        className="absolute left-4 top-1/2 -translate-y-1/2 z-10 w-12 h-12 bg-card/95 hover:bg-card rounded-full shadow-lg hover:shadow-xl flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 hover:scale-110 active:scale-95 border border-border"
-      >
-        <ChevronLeft className="w-6 h-6 text-foreground" />
-      </button>
-
-      <button
-        onClick={() => sliderRef.current?.slickNext()}
-        className="absolute right-4 top-1/2 -translate-y-1/2 z-10 w-12 h-12 bg-card/95 hover:bg-card rounded-full shadow-lg hover:shadow-xl flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 hover:scale-110 active:scale-95 border border-border"
-      >
-        <ChevronRight className="w-6 h-6 text-foreground" />
-      </button>
+      {products.length > 1 && (
+        <div className="carousel-controls">
+          <button
+            className="carousel-arrow"
+            aria-label="Oferta anterior"
+            onClick={() => sliderRef.current?.slickPrev()}
+          >
+            <ChevronLeft size={19} />
+          </button>
+          <div className="flex gap-1">
+            {products.map((item, index) => (
+              <button
+                key={item.id}
+                className="carousel-dot"
+                aria-label={`Ver oferta de ${item.name}`}
+                aria-current={index === active}
+                onClick={() => sliderRef.current?.slickGoTo(index)}
+              />
+            ))}
+          </div>
+          <button
+            className="carousel-arrow"
+            aria-label="Próxima oferta"
+            onClick={() => sliderRef.current?.slickNext()}
+          >
+            <ChevronRight size={19} />
+          </button>
+        </div>
+      )}
     </div>
   );
 };

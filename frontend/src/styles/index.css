@@ -1,6 +1,7 @@
-@import './fonts.css';
-@import './tailwind.css';
-@import './theme.css';
-@import './carousel.css';
-@import './animations.css';
-@import './dark-mode.css';
+@import "./fonts.css";
+@import "./tailwind.css";
+@import "./theme.css";
+@import "./carousel.css";
+@import "./animations.css";
+@import "./dark-mode.css";
+@import "./interface.css";

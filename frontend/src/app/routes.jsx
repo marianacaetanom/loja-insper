@@ -1,4 +1,4 @@
-import { createBrowserRouter, Navigate } from "react-router-dom";
+import { createBrowserRouter, Navigate, Outlet, ScrollRestoration } from "react-router-dom";
 
 import Home from "./pages/user/Home";
 
@@ -8,7 +8,7 @@ import RequireAdmin from "./components/auth/RequireAdmin";
 
 const pageComponent = ({ default: Component }) => ({ Component });
 
-export const router = createBrowserRouter([
+const pages = [
   {
     path: "/login",
     lazy: () => import("./pages/user/Login").then(pageComponent),
@@ -79,5 +79,17 @@ export const router = createBrowserRouter([
         lazy: () => import("./pages/admin/EditarProduto").then(pageComponent),
       },
     ],
+  },
+];
+
+export const router = createBrowserRouter([
+  {
+    element: (
+      <>
+        <ScrollRestoration />
+        <Outlet />
+      </>
+    ),
+    children: pages,
   },
 ]);

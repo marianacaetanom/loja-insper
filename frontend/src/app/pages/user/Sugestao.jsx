@@ -1,22 +1,24 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Header } from '../../components/layout/Header';
-import { Card } from '../../components/ui/Card';
-import { Button } from '../../components/ui/Button';
-import { MessageSquarePlus } from 'lucide-react';
-import { Footer } from '../../components/layout/Footer';
+import { useFeedback } from "../../components/ui/feedback";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Header } from "../../components/layout/Header";
+import { Card } from "../../components/ui/Card";
+import { Button } from "../../components/ui/Button";
+import { MessageSquarePlus } from "lucide-react";
+import { Footer } from "../../components/layout/Footer";
 import { isAuthenticated } from "../../utils/auth";
 import { currentUser as getCurrentUser } from "../../../data/user";
 
 export default function Sugestao() {
+  const show = useFeedback();
   const navigate = useNavigate();
-  const [suggestion, setSuggestion] = useState('');
+  const [suggestion, setSuggestion] = useState("");
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    alert('Sugestão enviada com sucesso! Obrigado pelo feedback.');
-    setSuggestion('');
-    navigate('/');
+    await show("Sugestão enviada com sucesso! Obrigado pelo feedback.");
+    setSuggestion("");
+    navigate("/");
   };
 
   const isLoggedIn = isAuthenticated();
@@ -24,7 +26,7 @@ export default function Sugestao() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header isLoggedIn={isLoggedIn} userName={currentUser?.nome ?? ''} />
+      <Header isLoggedIn={isLoggedIn} userName={currentUser?.nome ?? ""} />
 
       <main className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="text-center mb-8">
@@ -59,7 +61,7 @@ export default function Sugestao() {
                 type="button"
                 variant="outline"
                 className="w-full"
-                onClick={() => navigate('/')}
+                onClick={() => navigate("/")}
               >
                 Cancelar
               </Button>

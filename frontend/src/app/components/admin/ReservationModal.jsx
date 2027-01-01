@@ -48,10 +48,18 @@ export const ReservationModal = ({ isOpen, onClose, reservation }) => {
                     <User className="h-4 w-4" />
                   </div>
                   <div className="space-y-1">
-                    <p className="text-sm font-semibold text-foreground">Cliente</p>
-                    <p className="text-sm text-foreground">{reservation.client}</p>
-                    <p className="text-sm text-muted-foreground">{reservation.email}</p>
-                    <p className="text-sm text-muted-foreground">{reservation.phone}</p>
+                    <p className="text-sm font-semibold text-foreground">
+                      Cliente
+                    </p>
+                    <p className="text-sm text-foreground">
+                      {reservation.client}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      {reservation.email}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      {reservation.phone}
+                    </p>
                   </div>
                 </div>
 
@@ -62,7 +70,9 @@ export const ReservationModal = ({ isOpen, onClose, reservation }) => {
                     <Package className="h-4 w-4" />
                   </div>
                   <div className="space-y-2">
-                    <p className="text-sm font-semibold text-foreground">Itens reservados</p>
+                    <p className="text-sm font-semibold text-foreground">
+                      Itens reservados
+                    </p>
                     <ul className="space-y-2">
                       {reservation.items.map((item, index) => (
                         <li
@@ -85,8 +95,12 @@ export const ReservationModal = ({ isOpen, onClose, reservation }) => {
                       <Calendar className="h-4 w-4" />
                     </div>
                     <div>
-                      <p className="text-sm font-semibold text-foreground">Data de retirada</p>
-                      <p className="text-sm text-muted-foreground">{reservation.pickupDate}</p>
+                      <p className="text-sm font-semibold text-foreground">
+                        Data de retirada
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        {reservation.pickupDate}
+                      </p>
                     </div>
                   </div>
 
@@ -95,18 +109,19 @@ export const ReservationModal = ({ isOpen, onClose, reservation }) => {
                       <Clock className="h-4 w-4" />
                     </div>
                     <div>
-                      <p className="text-sm font-semibold text-foreground">Horário</p>
-                      <p className="text-sm text-muted-foreground">{reservation.pickupTime}</p>
+                      <p className="text-sm font-semibold text-foreground">
+                        Horário
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        {reservation.pickupTime}
+                      </p>
                     </div>
                   </div>
                 </div>
               </div>
 
               <div className="flex justify-end border-t border-border bg-muted/30 px-6 py-4">
-                <button
-                  onClick={onClose}
-                  className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
-                >
+                <button onClick={onClose} className="modal-action">
                   Fechar
                 </button>
               </div>

@@ -9,7 +9,12 @@ import {
   Clock,
 } from "lucide-react";
 
-export const CancellationModal = ({ isOpen, onClose, reservation, onConfirm }) => {
+export const CancellationModal = ({
+  isOpen,
+  onClose,
+  reservation,
+  onConfirm,
+}) => {
   if (!reservation) return null;
 
   const clientName = reservation.client || reservation.userName || "Cliente";
@@ -37,7 +42,7 @@ export const CancellationModal = ({ isOpen, onClose, reservation, onConfirm }) =
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
             className="fixed inset-0 z-50 flex items-center justify-center p-4"
           >
-            <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-border bg-background shadow-2xl">
+            <div className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-2xl border border-border bg-background shadow-2xl">
               <div className="flex items-start justify-between border-b border-border px-6 py-4">
                 <div>
                   <h3 className="text-xl font-bold text-foreground">
@@ -67,8 +72,8 @@ export const CancellationModal = ({ isOpen, onClose, reservation, onConfirm }) =
                       Tem certeza que deseja cancelar esta reserva?
                     </p>
                     <p className="text-sm text-muted-foreground">
-                      A cancelação é irreversível. Depois de confirmar, a reserva
-                      será removida da lista.
+                      A cancelação é irreversível. Depois de confirmar, a
+                      reserva será removida da lista.
                     </p>
                   </div>
                 </div>
@@ -82,7 +87,9 @@ export const CancellationModal = ({ isOpen, onClose, reservation, onConfirm }) =
                       <p className="text-sm font-semibold text-foreground">
                         Cliente
                       </p>
-                      <p className="text-sm text-muted-foreground">{clientName}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {clientName}
+                      </p>
                     </div>
                   </div>
 
@@ -153,16 +160,13 @@ export const CancellationModal = ({ isOpen, onClose, reservation, onConfirm }) =
               </div>
 
               <div className="flex flex-col-reverse gap-3 border-t border-border bg-muted/30 px-6 py-4 sm:flex-row sm:justify-end">
-                <button
-                  onClick={onClose}
-                  className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-                >
+                <button onClick={onClose} className="modal-action">
                   Voltar
                 </button>
 
                 <button
                   onClick={() => onConfirm?.(reservation)}
-                  className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90"
+                  className="modal-action"
                 >
                   Sim, cancelar
                 </button>

@@ -3,7 +3,7 @@
 :root,
 .light {
   --font-body: "Open Sans", sans-serif;
-  --font-title: "Cormorant Garamond", serif;
+  --font-title: var(--font-body);
   --font-size: 16px;
   --background: #ffffff;
   --foreground: #1a1a1a;
@@ -46,7 +46,7 @@
 
 .dark {
   --font-body: "Open Sans", sans-serif;
-  --font-title: "Cormorant Garamond", serif;
+  --font-title: var(--font-body);
   --background: #0a0a0a;
   --foreground: #ededed;
   --card: #141414;
@@ -171,11 +171,9 @@
     transition-property: none;
   }
 
-
   html {
     font-size: var(--font-size);
   }
-
 
   label {
     font-size: var(--text-base);
@@ -195,8 +193,8 @@
     line-height: 1.5;
   }
 
-  h2, h1 {
+  h2,
+  h1 {
     font-family: var(--font-title);
   }
-
 }

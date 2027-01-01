@@ -1,3 +1,4 @@
+import { useFeedback } from "../../components/ui/feedback";
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Button } from "../../components/ui/Button";
@@ -7,10 +8,11 @@ import logo from "../../../assets/logo-insper.png";
 import logoTextLight from "../../../assets/loja-insper.png";
 
 export default function RecuperarSenha() {
+  const show = useFeedback();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     const payload = {
@@ -19,7 +21,9 @@ export default function RecuperarSenha() {
 
     console.log("Pedido de recuperação de senha:", payload);
 
-    alert("Link de recuperação enviado. Depois isso será integrado ao backend.");
+    await show(
+      "Solicitação simulada. O envio de e-mail ainda não está conectado.",
+    );
     navigate("/login");
   };
 
@@ -27,7 +31,7 @@ export default function RecuperarSenha() {
     <div className="min-h-screen flex bg-background">
       <div className="hidden lg:flex lg:w-[65%] relative">
         <img
-          src="/fachada-lojinha.jpeg"
+          src="/fachada-lojinha.png"
           alt="Loja Insper"
           className="w-full h-full object-cover"
         />
@@ -52,10 +56,14 @@ export default function RecuperarSenha() {
 
           <div className="mb-10">
             <div className="flex items-center gap-3 mb-8">
-            <div className="w-10 h-10 bg-primary dark:bg-[#d10204] rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform duration-200 shadow-md">
-                <img src={logo} alt="Logo" className="w-8 h-8 object-contain" />    
+              <div className="w-10 h-10 bg-primary dark:bg-[#d10204] rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform duration-200 shadow-md">
+                <img src={logo} alt="Logo" className="w-8 h-8 object-contain" />
               </div>
-                <img src={logoTextLight} alt="Loja Insper" className="hidden sm:inline h-12 w-auto object-contain dark:invert self-center"/>
+              <img
+                src={logoTextLight}
+                alt="Loja Insper"
+                className="hidden sm:inline h-12 w-auto object-contain dark:invert self-center"
+              />
             </div>
 
             <h1 className="text-3xl font-bold text-foreground mb-3">

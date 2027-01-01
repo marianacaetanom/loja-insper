@@ -1,3 +1,5 @@
+import { ProductImage } from "../../components/product/ProductImage";
+import { useFeedback } from "../../components/ui/feedback";
 import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Header } from "../../components/layout/Header";
@@ -36,6 +38,7 @@ export default function ProductDetail() {
 }
 
 function ProductSelection({ id }) {
+  const show = useFeedback();
   const navigate = useNavigate();
 
   const isLoggedIn = isAuthenticated();
@@ -43,7 +46,7 @@ function ProductSelection({ id }) {
 
   const { selectedProduct, variants } = useMemo(
     () => getBackendProductGroupById(id),
-    [id]
+    [id],
   );
 
   const [selectedSize, setSelectedSize] = useState(variants[0]?.tamanho ?? "");
@@ -52,14 +55,12 @@ function ProductSelection({ id }) {
   const [selectedDate, setSelectedDate] = useState("");
   const [selectedTime, setSelectedTime] = useState("");
 
-
   const availableSizes = useMemo(() => getVariantSizes(variants), [variants]);
   const availableColors = useMemo(() => getVariantColors(variants), [variants]);
 
   const currentVariant = useMemo(() => {
     return getClosestVariant(variants, selectedSize, selectedColor);
   }, [variants, selectedSize, selectedColor]);
-
 
   const limitQuantity = (variant) => {
     if (variant && quantity > variant.quantidade) {
@@ -70,8 +71,10 @@ function ProductSelection({ id }) {
   const handleSelectSize = (size) => {
     const nextVariant =
       variants.find(
-        (variant) => variant.tamanho === size && variant.cor === selectedColor
-      ) || variants.find((variant) => variant.tamanho === size) || null;
+        (variant) => variant.tamanho === size && variant.cor === selectedColor,
+      ) ||
+      variants.find((variant) => variant.tamanho === size) ||
+      null;
 
     limitQuantity(nextVariant);
     setSelectedSize(size);
@@ -83,8 +86,10 @@ function ProductSelection({ id }) {
   const handleSelectColor = (color) => {
     const nextVariant =
       variants.find(
-        (variant) => variant.cor === color && variant.tamanho === selectedSize
-      ) || variants.find((variant) => variant.cor === color) || null;
+        (variant) => variant.cor === color && variant.tamanho === selectedSize,
+      ) ||
+      variants.find((variant) => variant.cor === color) ||
+      null;
 
     limitQuantity(nextVariant);
     setSelectedColor(color);
@@ -101,26 +106,57 @@ function ProductSelection({ id }) {
     });
   };
 
-  const handleReserve = () => {
+  const handleReserve = async () => {
     if (!currentUser) {
-      alert("Você precisa estar logado para agendar.");
+      await show("Você precisa estar logado para agendar.", {
+        title: "Confira os dados",
+        info: true,
+      });
       return;
     }
 
     if (!currentVariant) return;
 
     if (!selectedDate || !selectedTime) {
-      alert("Selecione o dia e o horário do agendamento.");
+      await show("Selecione o dia e o horário do agendamento.", {
+        title: "Confira os dados",
+        info: true,
+      });
       return;
     }
 
     const scheduledAt = new Date(`${selectedDate}T${selectedTime}:00`);
 
     if (Number.isNaN(scheduledAt.getTime())) {
-      alert("Selecione um dia e horário válidos.");
+      await show("Selecione um dia e horário válidos.", {
+        title: "Confira os dados",
+        info: true,
+      });
       return;
     }
 
+    const confirmed = await show(
+      <div className="divide-y divide-border">
+        <p className="pb-3 font-semibold text-foreground">
+          {currentVariant.nome} · {currentVariant.cor} ·{" "}
+          {currentVariant.tamanho}
+        </p>
+        <p className="py-3">
+          Retirada em {scheduledAt.toLocaleDateString("pt-BR")} às{" "}
+          {selectedTime}
+        </p>
+        <p className="pt-3 flex justify-between">
+          {quantity} un.
+          <strong className="text-foreground">
+            {formatCurrency(
+              quantity * (currentVariant.valor_final ?? currentVariant.valor),
+            )}
+          </strong>
+        </p>
+      </div>,
+      { title: "Revise sua reserva", confirm: "Confirmar reserva" },
+    );
+    if (!confirmed) return;
     createReservation({
       userId: currentUser.id,
       productId: currentVariant._id,
@@ -128,16 +164,9 @@ function ProductSelection({ id }) {
       scheduledAt: scheduledAt.toISOString(),
     });
 
-    alert(
-      `Produto reservado com sucesso!\n` +
-        `Produto: ${currentVariant.nome}\n` +
-        `Quantidade: ${quantity}\n` +
-        `Tamanho: ${currentVariant.tamanho}\n` +
-        `Cor: ${currentVariant.cor}\n` +
-        `Dia: ${selectedDate}\n` +
-        `Horário: ${selectedTime}`
-    );
-
+    await show("Confira os detalhes em Próximas retiradas, no seu perfil.", {
+      title: "Reserva confirmada",
+    });
     navigate("/perfil");
   };
 
@@ -173,10 +202,10 @@ function ProductSelection({ id }) {
           Voltar
         </button>
 
-        <div className="grid lg:grid-cols-2 gap-8">
-          <Card className="overflow-hidden">
+        <div className="grid lg:grid-cols-2 gap-8 items-start">
+          <Card className="overflow-hidden lg:sticky lg:top-24">
             <div className="aspect-square bg-muted">
-              <img
+              <ProductImage
                 src={currentVariant.image_url}
                 alt={currentVariant.nome}
                 className="w-full h-full object-cover"
@@ -184,7 +213,7 @@ function ProductSelection({ id }) {
             </div>
           </Card>
 
-          <div className="space-y-6">
+          <div className="space-y-4 min-w-0">
             <div>
               <div className="flex items-center gap-3 mb-3">
                 {currentVariant.desconto > 0 && (
@@ -226,8 +255,9 @@ function ProductSelection({ id }) {
                 {availableSizes.map((size) => (
                   <button
                     key={size}
+                    aria-pressed={selectedSize === size}
                     onClick={() => handleSelectSize(size)}
-                    className={`px-4 py-2 rounded-lg border transition-colors ${
+                    className={`choice px-4 py-2 rounded-full border transition-colors ${
                       selectedSize === size
                         ? "bg-primary text-primary-foreground border-primary"
                         : "bg-background text-foreground border-border hover:border-primary"
@@ -248,8 +278,9 @@ function ProductSelection({ id }) {
                 {availableColors.map((color) => (
                   <button
                     key={color}
+                    aria-pressed={selectedColor === color}
                     onClick={() => handleSelectColor(color)}
-                    className={`px-4 py-2 rounded-lg border transition-colors capitalize ${
+                    className={`choice px-4 py-2 rounded-full border transition-colors capitalize ${
                       selectedColor === color
                         ? "bg-primary text-primary-foreground border-primary"
                         : "bg-background text-foreground border-border hover:border-primary"
@@ -268,27 +299,27 @@ function ProductSelection({ id }) {
                 </h2>
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 <Button
                   type="button"
                   variant="outline"
                   size="icon"
+                  aria-label="Diminuir quantidade"
                   onClick={() => handleQuantityChange(-1)}
                   disabled={quantity <= 1}
                 >
                   <Minus className="w-4 h-4" />
                 </Button>
 
-                <Input
-                  value={quantity}
-                  readOnly
-                  className="w-20 text-center"
-                />
+                <output className="w-10 text-center font-semibold">
+                  {quantity}
+                </output>
 
                 <Button
                   type="button"
                   variant="outline"
                   size="icon"
+                  aria-label="Aumentar quantidade"
                   onClick={() => handleQuantityChange(1)}
                   disabled={quantity >= (currentVariant.quantidade || 1)}
                 >
@@ -333,9 +364,11 @@ function ProductSelection({ id }) {
               className="w-full"
               size="lg"
               onClick={handleReserve}
-              disabled={!selectedDate || !selectedTime}
+              disabled={
+                !selectedDate || !selectedTime || !currentVariant.quantidade
+              }
             >
-              Reservar produto
+              Revisar reserva
             </Button>
           </div>
         </div>

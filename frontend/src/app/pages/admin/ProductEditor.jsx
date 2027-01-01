@@ -1,3 +1,4 @@
+import { useFeedback } from "../../components/ui/feedback";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Card } from "../../components/ui/Card";
@@ -6,9 +7,14 @@ import { Footer } from "../../components/layout/Footer";
 import { HeaderAdmin } from "../../components/layout/HeaderAdmin";
 import { ArrowLeft, Package, Image as ImageIcon, Save } from "lucide-react";
 
-import { initialProductForm, finalPrice, productPayload } from "./productForm.js";
+import {
+  initialProductForm,
+  finalPrice,
+  productPayload,
+} from "./productForm.js";
 
 export default function ProductEditor({ product }) {
+  const show = useFeedback();
   const navigate = useNavigate();
 
   const editing = Boolean(product);
@@ -22,16 +28,18 @@ export default function ProductEditor({ product }) {
     }));
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
     const payload = productPayload(formData, product?._id);
     if (editing) {
       console.log("Produto editado (base para backend):", payload);
-      alert("Base salva com sucesso. Depois você liga esse submit ao backend.");
+      await show(
+        "Edição simulada. As alterações não foram gravadas no catálogo.",
+      );
     } else {
       console.log("Novo produto (base para backend):", payload);
-      alert("Base do cadastro criada. Depois você liga esse formulário ao backend.");
+      await show("Cadastro simulado. O produto não foi gravado no catálogo.");
     }
     navigate("/admin/produtos");
   };
@@ -57,7 +65,9 @@ export default function ProductEditor({ product }) {
             </h1>
           </div>
           <p className="text-muted-foreground">
-            {editing ? "Atualize as informações do produto antes de salvar no banco." : "Preencha os dados do novo produto antes de salvar no banco."}
+            {editing
+              ? "Atualize as informações do produto antes de salvar no banco."
+              : "Preencha os dados do novo produto antes de salvar no banco."}
           </p>
         </div>
 
@@ -87,7 +97,9 @@ export default function ProductEditor({ product }) {
                     onChange={handleChange("descricao")}
                     rows={4}
                     className="w-full rounded-lg border border-border bg-background px-4 py-3 text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary resize-none"
-                    placeholder={editing ? undefined : "Ex: Camiseta preta básica"}
+                    placeholder={
+                      editing ? undefined : "Ex: Camiseta preta básica"
+                    }
                   />
                 </div>
 
@@ -247,27 +259,30 @@ export default function ProductEditor({ product }) {
                 </div>
 
                 {!editing && (
-                <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Quantidade</span>
-                  <span className="font-semibold text-foreground">
-                    {formData.quantidade || "0"} un.
-                  </span>
-                </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Quantidade</span>
+                    <span className="font-semibold text-foreground">
+                      {formData.quantidade || "0"} un.
+                    </span>
+                  </div>
                 )}
               </div>
             </Card>
 
             {!editing && (
-            <Card className="p-6 border-dashed border-border">
-              <h2 className="text-lg font-semibold text-foreground mb-2">
-                Pronto para o backend
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                Quando o Mongo estiver integrado, este formulário pode enviar um
-                <code className="mx-1 px-1.5 py-0.5 rounded bg-muted">POST</code>
-                com os mesmos nomes do documento do banco.
-              </p>
-            </Card>
+              <Card className="p-6 border-dashed border-border">
+                <h2 className="text-lg font-semibold text-foreground mb-2">
+                  Pronto para o backend
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  Quando o Mongo estiver integrado, este formulário pode enviar
+                  um
+                  <code className="mx-1 px-1.5 py-0.5 rounded bg-muted">
+                    POST
+                  </code>
+                  com os mesmos nomes do documento do banco.
+                </p>
+              </Card>
             )}
           </div>
         </div>

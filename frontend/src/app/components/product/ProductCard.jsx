@@ -1,10 +1,19 @@
-import { useNavigate } from 'react-router-dom';
-import { Card } from '../ui/Card';
-import { Button } from '../ui/Button';
-import { ShoppingCart } from 'lucide-react';
-import { PromotionBadge } from './PromotionBadge';
+import { ProductImage } from "../../components/product/ProductImage";
+import { useNavigate } from "react-router-dom";
+import { Card } from "../ui/Card";
+import { Button } from "../ui/Button";
+import { ShoppingCart } from "lucide-react";
+import { PromotionBadge } from "./PromotionBadge";
 
-export const ProductCard = ({ id, name, description, price, originalPrice, discount, image }) => {
+export const ProductCard = ({
+  id,
+  name,
+  description,
+  price,
+  originalPrice,
+  discount,
+  image,
+}) => {
   const navigate = useNavigate();
   const hasPromotion = Number(discount) > 0;
 
@@ -12,7 +21,7 @@ export const ProductCard = ({ id, name, description, price, originalPrice, disco
     <Card
       hover
       className={`h-full flex flex-col overflow-hidden cursor-pointer group relative transition-all duration-300 ${
-        hasPromotion ? 'ring-2 ring-primary/20 hover:ring-primary/40' : ''
+        hasPromotion ? "ring-2 ring-primary/20 hover:ring-primary/40" : ""
       }`}
       onClick={() => navigate(`/produto/${id}`)}
     >
@@ -23,7 +32,7 @@ export const ProductCard = ({ id, name, description, price, originalPrice, disco
       )}
 
       <div className="aspect-square overflow-hidden bg-muted relative">
-        <img
+        <ProductImage
           src={image}
           alt={name}
           className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 ease-out"

@@ -1,3 +1,5 @@
+import { ProductImage } from "../../components/product/ProductImage";
+import { useFeedback } from "../../components/ui/feedback";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Header } from "../../components/layout/Header";
@@ -11,23 +13,22 @@ import { Footer } from "../../components/layout/Footer";
 import { getActiveReservationsForUserUi } from "../../../data/reservas";
 
 export default function Perfil() {
+  const show = useFeedback();
   const currentUser = getCurrentUser();
 
   const upcomingReservations = currentUser
-    ? getActiveReservationsForUserUi(currentUser.id).slice(0, 2)
+    ? getActiveReservationsForUserUi(currentUser.id).slice(-2).reverse()
     : [];
 
   const navigate = useNavigate();
   const isLoggedIn = isAuthenticated();
   const [email, setEmail] = useState(currentUser?.email ?? "");
-  const [newPassword, setNewPassword] = useState("");
   const [isEditing, setIsEditing] = useState(false);
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
-    alert("Informações atualizadas com sucesso!");
+    await show("Informações atualizadas com sucesso!");
     setIsEditing(false);
-    setNewPassword("");
   };
 
   return (
@@ -44,17 +45,25 @@ export default function Perfil() {
               <h1 className="text-3xl font-bold text-foreground">
                 Olá, {currentUser?.nome ?? ""}!
               </h1>
-              <p className="text-muted-foreground">Gerencie seu perfil e reservas</p>
+              <p className="text-muted-foreground">
+                Gerencie seu perfil e reservas
+              </p>
             </div>
           </div>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-6 mb-8">
+        <div className="grid lg:grid-cols-2 gap-6 mb-8">
           <Card className="p-6">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-bold text-foreground">Informações Pessoais</h2>
+            <div className="flex flex-wrap gap-3 items-center justify-between mb-6">
+              <h2 className="text-xl font-bold text-foreground">
+                Informações Pessoais
+              </h2>
               {!isEditing && (
-                <Button size="sm" variant="outline" onClick={() => setIsEditing(true)}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setIsEditing(true)}
+                >
                   Editar
                 </Button>
               )}
@@ -69,15 +78,6 @@ export default function Perfil() {
                 disabled={!isEditing}
               />
 
-              <Input
-                label="Nova Senha (deixe em branco para não alterar)"
-                type="password"
-                placeholder="••••••••"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                disabled={!isEditing}
-              />
-
               {isEditing && (
                 <div className="flex gap-3">
                   <Button
@@ -87,7 +87,6 @@ export default function Perfil() {
                     onClick={() => {
                       setIsEditing(false);
                       setEmail(currentUser?.email ?? "");
-                      setNewPassword("");
                     }}
                   >
                     Cancelar
@@ -101,7 +100,7 @@ export default function Perfil() {
           </Card>
 
           <Card className="p-6">
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex flex-wrap gap-3 items-center justify-between mb-6">
               <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
                 <Calendar className="w-5 h-5" />
                 Próximas Retiradas
@@ -109,7 +108,7 @@ export default function Perfil() {
               <Button
                 size="sm"
                 variant="ghost"
-                onClick={() => navigate('/historico')}
+                onClick={() => navigate("/historico")}
                 className="gap-1.5"
               >
                 <History className="w-4 h-4" />
@@ -124,15 +123,18 @@ export default function Perfil() {
                     key={reservation.id}
                     className="flex items-center gap-4 p-3 bg-muted hover:bg-accent rounded-lg transition-colors"
                   >
-                    <img
+                    <ProductImage
                       src={reservation.image}
                       alt={reservation.productName}
                       className="w-16 h-16 object-cover rounded border border-border"
                     />
                     <div className="flex-1">
-                      <p className="font-semibold text-foreground">{reservation.productName}</p>
+                      <p className="font-semibold text-foreground">
+                        {reservation.productName}
+                      </p>
                       <p className="text-sm text-muted-foreground">
-                        Retirada: {reservation.pickupDateLabel} às {reservation.pickupTimeLabel}
+                        Retirada: {reservation.pickupDateLabel} às{" "}
+                        {reservation.pickupTimeLabel}
                       </p>
                     </div>
                   </div>

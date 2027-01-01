@@ -44,15 +44,18 @@ cd backend
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m pip install flask-cors
 ```
 
-Configure um arquivo local `backend/.env` com `MONGO_URI`, `MONGO_DBNAME` e uma `SECRET_KEY` própria. Consulte [servidor.py](backend/servidor.py) para os parâmetros de e-mail e Cloudinary e [celery_app.py](backend/celery_app.py) para o Redis.
+Configure um arquivo local `backend/.env` com `MONGO_URI`, `MONGO_DBNAME` e uma `SECRET_KEY` própria. Consulte [configuracao.py](backend/configuracao.py) para os parâmetros de e-mail e Cloudinary e [celery_app.py](backend/celery_app.py) para o Redis.
 
-> [!IMPORTANT]
-> A versão acadêmica registra o blueprint `adm_bp` duas vezes em [servidor.py](backend/servidor.py). Remova a segunda chamada antes de iniciar a API. Para integrar a interface local, ajuste a origem permitida em CORS para o endereço do Vite. Em [banco.py](backend/banco.py), remova a impressão da URI antes de usar credenciais reais.
+Use `python servidor.py` para iniciar a API. Para executar a fila e o agendamento, configure `REDIS_URL` e rode `celery -A celery_app worker` e `celery -A celery_app beat` em terminais separados dentro de `backend`. Configure `CONTACT_EMAIL` para sugestões.
 
-Depois dos ajustes, use `python servidor.py` para iniciar a API e `python -m pytest Testes` para executar os testes em um ambiente de desenvolvimento isolado.
+## Organização e validação
+
+- A fábrica `criar_app(config)` registra as rotas e aceita configurações de teste. O MongoDB usa `MONGO_DBNAME` e aceita `MONGO_DB_NAME` como alternativa.
+- O React usa os dados de exemplo em `frontend/src/data/fixtures` e persiste a sessão local e as reservas no navegador. Cadastro e edição de produtos compartilham `ProductEditor` e simulam o envio. Uma futura integração HTTP precisa alinhar a origem do Vite com o CORS da API e o envio de imagens com o formato multipart.
+- Em `backend`, execute `python -m pytest Testes`. A suíte usa MongoDB em memória e substitui chamadas externas.
+- Em `frontend`, execute `npm test`, `npm run lint` e `npm run build`. Os testes de dados usam o executor nativo do Node. O ambiente validado usa Node 24 e Python 3.13.
 
 ## Histórico
 

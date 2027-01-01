@@ -1,8 +1,8 @@
-import { motion } from 'framer-motion';
-import { Header } from '../../components/layout/Header';
-import { ProductCarousel } from '../../components/product/ProductCarousel';
-import { ProductCard } from '../../components/product/ProductCard';
-import { Footer } from '../../components/layout/Footer';
+import { motion } from "framer-motion";
+import { Header } from "../../components/layout/Header";
+import { ProductCarousel } from "../../components/product/ProductCarousel";
+import { ProductCard } from "../../components/product/ProductCard";
+import { Footer } from "../../components/layout/Footer";
 import { getUniqueProductsUi } from "../../../data/products";
 import { isAuthenticated } from "../../utils/auth";
 import { currentUser as getCurrentUser } from "../../../data/user";
@@ -10,7 +10,7 @@ import { currentUser as getCurrentUser } from "../../../data/user";
 const products = getUniqueProductsUi();
 
 const featuredProducts = products.filter(
-  (product) => Number(product.discount) > 0
+  (product) => Number(product.discount) > 0,
 );
 
 export default function Home() {
@@ -19,14 +19,14 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-background via-background to-accent">
-      <Header isLoggedIn={isLoggedIn} userName={currentUser?.nome ?? ''} />
+      <Header isLoggedIn={isLoggedIn} userName={currentUser?.nome ?? ""} />
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <motion.section
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="mb-16"
+          className="mb-10"
         >
           <div className="mb-6">
             <h2 className="text-3xl font-extrabold text-foreground mb-2">
@@ -59,7 +59,10 @@ export default function Home() {
               <span className="text-muted-foreground hidden sm:inline">
                 Ordenar por:
               </span>
-              <select className="px-4 py-2 border-2 border-border rounded-lg bg-background focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all cursor-pointer hover:border-primary/50 w-full sm:w-auto">
+              <select
+                aria-label="Ordenar produtos"
+                className="px-4 py-2 border-2 border-border rounded-lg bg-background focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all cursor-pointer hover:border-primary/50 w-full sm:w-auto"
+              >
                 <option>Relevância</option>
                 <option>Menor preço</option>
                 <option>Maior preço</option>
