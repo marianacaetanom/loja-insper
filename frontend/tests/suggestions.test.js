@@ -1,3 +1,4 @@
+import { backendUsers } from "../src/data/fixtures/user.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -5,7 +6,6 @@ import {
   submitSuggestion,
 } from "../src/data/suggestions.js";
 import {
-  backendUsers,
   setCurrentUserId,
   clearCurrentUserId,
   authenticateUser,
@@ -27,6 +27,9 @@ test("envio usa a API e a consulta exige acesso administrativo", async (t) => {
     Response.json({ id: "1" }, { status: 201 }),
   );
   await assert.rejects(submitSuggestion("Sem login"));
+  request.mock.mockImplementationOnce(async () => Response.json(customer));
+  await authenticateUser(customer.email, "teste");
+  request.mock.resetCalls();
   setCurrentUserId(customer._id);
   await assert.rejects(submitSuggestion("  "));
   await assert.rejects(submitSuggestion("x".repeat(1001)));
@@ -48,6 +51,10 @@ test("envio usa a API e a consulta exige acesso administrativo", async (t) => {
     async () => new Response(null, { status: 401 }),
   );
   assert.equal(await authenticateUser(admin.email, "errada"), null);
+  request.mock.mockImplementationOnce(
+    async () => new Response(null, { status: 204 }),
+  );
+  await authenticateUser(admin.email, "teste");
   setCurrentUserId(admin._id);
   await assert.rejects(getAdminSuggestions(), /Sessão expirada/);
   const items = [{ id: "1", author: customer.nome, message: "Canecas" }];

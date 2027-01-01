@@ -35,7 +35,7 @@ export default function Login() {
       const user = await authenticateUser(formData.email, formData.password);
       if (!user) {
         setError(
-          "E-mail ou senha incorretos. Se o cadastro foi feito na versão anterior, crie a conta novamente.",
+          "E-mail ou senha incorretos. Se sua conta era de demonstração, faça um novo cadastro.",
         );
         return;
       }

@@ -9,8 +9,7 @@ export async function submitSuggestion(text) {
   if (!user || user.isAdmin || !message || message.length > MAX_LENGTH) {
     throw new Error("Não foi possível enviar a sugestão");
   }
-  const author =
-    user.isLocal && !user.firstName ? "Nome não informado" : user.nome;
+  const author = user.nome;
   const response = await fetch(endpoint, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

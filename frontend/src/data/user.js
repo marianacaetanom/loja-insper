@@ -1,79 +1,97 @@
-import { loginAdmin } from "./adminSession.js";
-import { localUsers, matchesPassword, saveAccount } from "./localAccounts.js";
+import { loginAdmin, retryAdminLogout } from "./adminSession.js";
 import { backendUsers } from "./fixtures/user.js";
-export { backendUsers };
+
+const admin = backendUsers.find((user) => user.isAdmin);
+const api = "/api/contas";
+export const USER_ID_KEY = "insper_user_logged_id";
+let activeUser = null;
 
 export const getBackendUserById = (id) => {
-  return (
-    backendUsers.find((user) => user._id === id) ??
-    localUsers().find((user) => user._id === id) ??
-    null
-  );
-};
-
-export const getBackendUserByEmail = (email) => {
-  const normalizedEmail = email.trim().toLowerCase();
-  return (
-    backendUsers.find(
-      (user) => user.email.trim().toLowerCase() === normalizedEmail,
-    ) ??
-    localUsers().find((user) => user.email === normalizedEmail) ??
-    null
-  );
-};
-
-export const USER_ID_KEY = "insper_user_logged_id";
-
-export const getCurrentUserId = () => {
-  return localStorage.getItem(USER_ID_KEY);
+  if (activeUser?._id === id) return activeUser;
+  return backendUsers.find((user) => user._id === id) ?? null;
 };
 
 export const setCurrentUserId = (id) => {
+  if (id !== activeUser?._id) throw new Error("Sessão inválida");
   localStorage.setItem(USER_ID_KEY, id);
 };
 
 export const clearCurrentUserId = () => {
+  activeUser = null;
   localStorage.removeItem(USER_ID_KEY);
 };
 
-export const getCurrentBackendUser = () => {
-  const currentUserId = getCurrentUserId();
-  if (!currentUserId) return null;
-  return getBackendUserById(currentUserId);
-};
-
-export const getCurrentUser = () => {
-  const user = getCurrentBackendUser();
-  if (!user) return null;
-
-  return {
-    id: user._id,
-    nome: user.nome,
-    firstName: user.firstName,
-    lastName: user.lastName,
-    isLocal: !backendUsers.includes(user),
-    email: user.email,
-    isAdmin: user.isAdmin,
-  };
-};
-
+export const getCurrentBackendUser = () => activeUser;
+export const getCurrentUser = () =>
+  activeUser && { ...activeUser, id: activeUser._id };
 export const currentUser = getCurrentUser;
+export const isCurrentUserAdmin = () => Boolean(activeUser?.isAdmin);
 
-export const isCurrentUserAdmin = () => {
-  return Boolean(getCurrentBackendUser()?.isAdmin);
-};
+export async function restoreSession() {
+  const id = localStorage.getItem(USER_ID_KEY);
+  if (!id) return;
+  try {
+    const response = await fetch(api + "/sessao", {
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
+    if (response.status === 401) return clearCurrentUserId();
+    if (!response.ok) return;
+    const profile = await response.json();
+    const user =
+      profile.isAdmin && profile.email === admin.email ? admin : profile;
+    if (user._id === id && localStorage.getItem(USER_ID_KEY) === id)
+      activeUser = user;
+  } catch {
+    // Sem confirmação do servidor, as páginas protegidas permanecem bloqueadas.
+  }
+}
+
+async function send(path, data, method = "POST") {
+  const response = await fetch(api + path, {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  if ([400, 403].includes(response.status))
+    throw new AccountError((await response.json()).erro);
+  if (!response.ok && ![401, 409].includes(response.status))
+    throw new Error("Serviço indisponível");
+  return response;
+}
+export class AccountError extends Error {}
 
 export async function registerUser(email, password, name) {
-  const normalized = email.trim().toLowerCase();
-  if (!normalized || !password || getBackendUserByEmail(normalized))
-    return false;
-  return saveAccount(normalized, password, name);
+  const response = await send("", {
+    ...name,
+    email: email.trim().toLowerCase(),
+    password,
+  });
+  if (response.status === 409) return false;
+  if (response.status !== 201) throw new Error("Falha no cadastro");
+  return true;
 }
 
 export async function authenticateUser(email, password) {
-  const user = getBackendUserByEmail(email);
-  if (!user || !password) return null;
-  if (user.isAdmin) return (await loginAdmin(user.email, password)) ? user : null;
-  if (backendUsers.includes(user)) return user;
-  return (await matchesPassword(user._id, password)) ? user : null;
+  email = email.trim().toLowerCase();
+  if (!email || !password) return null;
+  if (email === admin.email) {
+    activeUser = (await loginAdmin(email, password)) ? admin : null;
+  } else {
+    if ((await retryAdminLogout()) === false) throw new Error("Saída pendente");
+    const response = await send("/sessao", { email, password });
+    activeUser = response.status === 200 ? await response.json() : null;
+  }
+  return activeUser;
+}
+
+export async function updateName(name) {
+  const response = await send("", name, "PATCH");
+  if (!response.ok) throw new AccountError("Entre novamente.");
+  activeUser = await response.json();
+}
+
+export async function changePassword(currentPassword, password) {
+  const response = await send("/senha", { currentPassword, password });
+  if (response.status !== 204) throw new AccountError("Entre novamente.");
 }

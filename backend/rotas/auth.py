@@ -49,15 +49,14 @@ def registro():
         if not nome or not email or not raw_pwd:
             return {"erro": "Preencha todos os campos."}, 400
 
-        user, erro = valida_informacoes(db=db, nome=nome, email=email, pwd=raw_pwd)
+        _user, erro = valida_informacoes(db=db, nome=nome, email=email, pwd=raw_pwd)
 
         if erro:
             return {"erro": erro}, 400
 
         session.clear()
-        session["id_verificacao"] = str(user.inserted_id)
 
-        flash("Registro criado. Verifique seu email para confirmar.", "success")
+        flash("Conta criada. Entre com seu email e senha.", "success")
         return redirect("/auth/login")
 
     return render_template("registro.html")

@@ -158,6 +158,7 @@ export const createReservation = ({
   const reservation = {
     _id: `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
     usuario_id: userId,
+    nome: getBackendUserById(userId)?.nome,
     produto_id: productId,
     quantidade: quantity,
     data_reserva: scheduledAt,
@@ -171,7 +172,7 @@ export const createReservation = ({
 
 export function getAdminReservations() {
   return getAllReservations().map((reservation) => {
-    const user = getBackendUserById(reservation.usuario_id);
+    const user = getBackendUserById(reservation.usuario_id) ?? {nome: reservation.nome};
     const product = getBackendProductById(reservation.produto_id);
     const name =
       user?.nome &&

@@ -1,3 +1,4 @@
+import { changePassword, AccountError } from "../../../data/user";
 import { useState } from "react";
 import { Shield } from "lucide-react";
 import { useFeedback } from "../ui/feedback";
@@ -39,16 +40,38 @@ export function PrivacyCard() {
           className="mt-5 space-y-3 max-w-sm"
           onSubmit={async (e) => {
             e.preventDefault();
-            await show(
-              "A alteração de senha ainda não está conectada ao servidor.",
-              { title: "Modo de demonstração", info: true },
-            );
-            setEditingPassword(false);
+            const form = new FormData(e.currentTarget);
+            try {
+              await changePassword(
+                form.get("currentPassword"),
+                form.get("password"),
+              );
+              setEditingPassword(false);
+              await show("Senha atualizada com sucesso.");
+            } catch (error) {
+              await show(
+                error instanceof AccountError
+                  ? error.message
+                  : "Não foi possível salvar a senha.",
+                { title: "Confira sua senha", info: true },
+              );
+            }
           }}
         >
           <label className="block">
+            Senha atual
+            <input
+              type="password"
+              name="currentPassword"
+              autoComplete="current-password"
+              required
+              className="block mt-2 w-full border border-border rounded-xl px-4 py-3"
+            />
+          </label>
+          <label className="block">
             Nova senha
             <input
+              name="password"
               type="password"
               autoComplete="new-password"
               required

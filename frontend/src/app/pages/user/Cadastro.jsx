@@ -1,5 +1,5 @@
 import { NameFields } from "../../components/auth/NameFields";
-import { registerUser } from "../../../data/user";
+import { AccountError, registerUser } from "../../../data/user";
 import { useFeedback } from "../../components/ui/feedback";
 import { AuthLayout } from "../../components/auth/AuthLayout";
 import { useState } from "react";
@@ -39,13 +39,18 @@ export default function Cadastro() {
         });
         return;
       }
-      await show("Use seu e-mail e senha para entrar neste navegador.", {
-        title: "Conta criada",
-      });
-      navigate("/login", { state: { email: email.trim().toLowerCase() } });
-    } catch {
       await show(
-        "Use localhost ou HTTPS e verifique se o navegador permite salvar dados neste site.",
+        "Use seu e-mail e senha para entrar em qualquer dispositivo.",
+        {
+          title: "Conta criada",
+        },
+      );
+      navigate("/login", { state: { email: email.trim().toLowerCase() } });
+    } catch (error) {
+      await show(
+        error instanceof AccountError
+          ? error.message
+          : "Não foi possível acessar o servidor. Tente novamente.",
         { title: "Não foi possível criar a conta", info: true },
       );
     } finally {
@@ -61,14 +66,15 @@ export default function Cadastro() {
           label="Email"
           type="email"
           autoComplete="email"
-          placeholder="seu@email.com"
+          placeholder="seu@al.insper.edu.br"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
         />
 
         <Input
-          label="Senha"
+          label="Senha (mínimo de 8 caracteres)"
+          minLength={8}
           type="password"
           autoComplete="new-password"
           placeholder="••••••••"
@@ -88,8 +94,7 @@ export default function Cadastro() {
         />
 
         <p className="text-sm text-muted-foreground">
-          Conta de demonstração salva apenas neste navegador. Use uma senha de
-          teste.
+          Use seu e-mail @al.insper.edu.br ou @insper.edu.br.
         </p>
         <div className="flex gap-3 pt-4">
           <Button

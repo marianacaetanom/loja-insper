@@ -1,6 +1,6 @@
 import { PrivacyCard } from "../../components/auth/PrivacyCard";
 import { NameFields } from "../../components/auth/NameFields";
-import { updateLocalName } from "../../../data/localAccounts";
+
 import { ProductImage } from "../../components/product/ProductImage";
 import { useFeedback } from "../../components/ui/feedback";
 import { useState } from "react";
@@ -10,7 +10,7 @@ import { Card } from "../../components/ui/Card";
 import { Button } from "../../components/ui/Button";
 import { Input } from "../../components/ui/Input";
 import { User, Calendar, History } from "lucide-react";
-import { currentUser as getCurrentUser } from "../../../data/user";
+import { currentUser as getCurrentUser, updateName } from "../../../data/user";
 import { isAuthenticated } from "../../utils/auth";
 import { Footer } from "../../components/layout/Footer";
 import { getActiveReservationsForUserUi } from "../../../data/reservas";
@@ -25,15 +25,15 @@ export default function Perfil() {
 
   const navigate = useNavigate();
   const isLoggedIn = isAuthenticated();
-  const [email, setEmail] = useState(currentUser?.email ?? "");
+
   const [isEditing, setIsEditing] = useState(false);
 
   const handleSave = async (e) => {
     e.preventDefault();
-    if (currentUser.isLocal) {
+    if (!currentUser.isAdmin) {
       const { firstName, lastName } = e.currentTarget.elements;
       try {
-        updateLocalName(currentUser.id, {
+        await updateName({
           firstName: firstName.value,
           lastName: lastName.value,
         });
@@ -88,7 +88,7 @@ export default function Perfil() {
             </div>
 
             <form onSubmit={handleSave} className="space-y-4">
-              {isEditing && currentUser.isLocal && (
+              {isEditing && !currentUser.isAdmin && (
                 <NameFields
                   firstName={currentUser.firstName}
                   lastName={currentUser.lastName}
@@ -97,9 +97,8 @@ export default function Perfil() {
               <Input
                 label="Email"
                 type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                disabled={!isEditing}
+                value={currentUser.email}
+                disabled
               />
 
               {isEditing && (
@@ -110,7 +109,6 @@ export default function Perfil() {
                     className="w-full"
                     onClick={() => {
                       setIsEditing(false);
-                      setEmail(currentUser?.email ?? "");
                     }}
                   >
                     Cancelar

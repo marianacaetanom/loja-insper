@@ -5,6 +5,7 @@ from banco import fechar_db
 from configuracao import configurar_app
 from rotas.adm import adm_bp
 from rotas.auth import auth_bp
+from rotas.contas import contas_bp
 from rotas.sugestoes import configurar_admin, sugestao_bp
 from rotas.user import user_bp
 
@@ -17,6 +18,7 @@ def criar_app(config=None):
         app.config.update(config)
     app.cli.add_command(configurar_admin)
     app.teardown_appcontext(fechar_db)
+    app.register_blueprint(contas_bp, url_prefix="/api/contas")
     app.register_blueprint(auth_bp, url_prefix="/auth")
     app.register_blueprint(sugestao_bp, url_prefix="/api/sugestoes")
     app.register_blueprint(user_bp)

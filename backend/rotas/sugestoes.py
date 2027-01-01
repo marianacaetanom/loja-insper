@@ -8,9 +8,9 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from banco import get_db
 from controller import listar_sugestoes, processa_sugestao
+from services.services_auth import ADMIN_EMAIL
 
 sugestao_bp = Blueprint("sugestao", __name__)
-ADMIN_EMAIL = "joao.silva@insper.edu.br"
 
 
 @click.command("configurar-admin")
@@ -50,7 +50,7 @@ def nao_armazenar(response):
 
 @sugestao_bp.route("/sessao", methods=["POST", "DELETE"])
 def sessao_admin():
-    session.pop("admin_versao", None)
+    session.clear()
     if request.method == "DELETE":
         return "", 204
     dados = request.get_json(silent=True)
@@ -66,7 +66,6 @@ def sessao_admin():
         admin["senha_hash"], dados["password"]
     ):
         return {"error": "E-mail ou senha incorretos."}, 401
-    session.clear()
     session["admin_versao"] = admin["versao"]
     return "", 204
 

@@ -9,11 +9,8 @@ import { ThemeProvider } from "./context/ThemeContext";
 export default function App() {
   useEffect(() => {
     function onSessionChange(event) {
-      if (
-        (event.key === USER_ID_KEY || event.key === null) &&
-        !event.newValue
-      ) {
-        router.navigate("/login", { replace: true });
+      if (event.key === USER_ID_KEY || event.key === null) {
+        window.location.reload();
       }
     }
 

@@ -10,9 +10,8 @@ export const signIn = (userId) => {
 };
 
 export const signOut = () => {
-  const isAdmin = getCurrentBackendUser()?.isAdmin;
   clearCurrentUserId();
-  if (isAdmin) logoutAdmin();
+  logoutAdmin();
 };
 
 export const isAuthenticated = () => {

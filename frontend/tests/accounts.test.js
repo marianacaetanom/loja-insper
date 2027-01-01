@@ -1,61 +1,73 @@
-import {
-  createReservation,
-  getAdminReservations,
-} from "../src/data/reservas.js";
-import { updateLocalName } from "../src/data/localAccounts.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
   registerUser,
   authenticateUser,
-  getBackendUserById,
-  getBackendUserByEmail,
+  restoreSession,
+  getCurrentUser,
+  clearCurrentUserId,
+  setCurrentUserId,
 } from "../src/data/user.js";
+import {
+  createReservation,
+  getAdminReservations,
+} from "../src/data/reservas.js";
 
-test("conta local persiste, valida a senha e não sobrescreve usuários", async (t) => {
+test("cadastro e sessão dependem da API, sem gravar senha no navegador", async (t) => {
   const data = new Map();
-  globalThis.window = {
-    localStorage: {
-      getItem: (key) => data.get(key),
-      setItem: (key, value) => data.set(key, value),
-    },
+  globalThis.localStorage = {
+    getItem: (k) => data.get(k),
+    setItem: (k, v) => data.set(k, v),
+    removeItem: (k) => data.delete(k),
   };
+  globalThis.window = { localStorage };
   t.after(() => {
     delete globalThis.window;
+    delete globalThis.localStorage;
   });
-  const name = { firstName: " Ana  Maria ", lastName: " de Souza " };
-  const email = "teste@example.org";
-  assert.equal(
-    await registerUser(" TESTE@example.org ", "senha-de-teste", name),
-    true,
+  const name = { firstName: "Ana", lastName: "Silva" };
+  const email = "ana@insper.edu.br";
+  const user = {
+    ...name,
+    email,
+    nome: "Ana Silva",
+    _id: "cliente",
+    isAdmin: false,
+  };
+  const request = t.mock.method(
+    globalThis,
+    "fetch",
+    async () => new Response(null, { status: 201 }),
   );
-  assert.ok(!JSON.stringify([...data.values()]).includes("senha-de-teste"));
-  assert.equal(await registerUser(email, "outra", name), false);
-  assert.equal(await registerUser("ana@email.com", "outra", name), false);
-  assert.equal(await authenticateUser(email, "incorreta"), null);
-  const user = await authenticateUser(email, "senha-de-teste");
-  assert.equal(user.isAdmin, false);
-  assert.ok(!("promocoes_email" in user || "notificacoes_push" in user));
-  assert.deepEqual(getBackendUserById(user._id), getBackendUserByEmail(email));
+  assert.equal(await registerUser(email, "senha-teste", name), true);
+  assert.equal(request.mock.calls[0].arguments[0], "/api/contas");
+  request.mock.mockImplementation(
+    async () => new Response(null, { status: 409 }),
+  );
+  assert.equal(await registerUser(email, "senha-teste", name), false);
+  request.mock.mockImplementation(
+    async () => new Response(null, { status: 401 }),
+  );
+  assert.equal(await authenticateUser("ana@email.com", "errada"), null);
+  localStorage.setItem("insper_user_logged_id", "000000000000000000000002");
+  await restoreSession();
+  assert.equal(getCurrentUser(), null);
+  request.mock.mockImplementation(async () => Response.json(user));
+  const login = await authenticateUser(email, "senha-teste");
+  setCurrentUserId(login._id);
+  assert.deepEqual([...data.values()], ["cliente"]);
   const reservation = createReservation({
-    userId: user._id,
+    userId: login._id,
     productId: "000000000000000000000001",
     quantity: 1,
     scheduledAt: "2027-02-01T12:00:00Z",
   });
-  const adminView = () =>
-    getAdminReservations().find((item) => item.id === reservation._id);
-  assert.equal(adminView().client, "Ana Maria de Souza");
-  assert.equal(adminView().userName, "Ana Maria de Souza");
-  assert.ok(!("email" in adminView()) && !("phone" in adminView()));
-  updateLocalName(user._id, { firstName: "Ana", lastName: "Silva" });
-  assert.equal(adminView().client, "Ana Silva");
-  window.localStorage.setItem = () => {
-    throw new Error("sem espaço");
-  };
-  await assert.rejects(
-    registerUser("novo@example.org", "senha", name),
-    /sem espaço/,
-  );
-  assert.equal(getBackendUserByEmail("novo@example.org"), null);
+  clearCurrentUserId();
+  const item = getAdminReservations().find((r) => r.id === reservation._id);
+  assert.equal(item.client, "Ana Silva");
+  assert.ok(!("email" in item));
+  request.mock.mockImplementation(async () => {
+    throw new Error("offline");
+  });
+  await assert.rejects(registerUser(email, "senha-teste", name));
 });
