@@ -24,8 +24,8 @@ export default function Sugestoes() {
   return (
     <div className="min-h-screen bg-muted/50">
       <HeaderAdmin />
-      <main className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
-        <div className="flex flex-wrap items-center gap-3 mb-2">
+      <main className="grid grid-cols-1 content-center w-full max-w-3xl mx-auto px-4 sm:px-6 py-8">
+        <div className="flex flex-wrap items-center justify-center gap-3 mb-2">
           <MessageSquareText className="text-primary" size={28} />
           <h1 className="text-3xl font-bold">Sugestões</h1>
           {items && (
@@ -34,7 +34,7 @@ export default function Sugestoes() {
             </span>
           )}
         </div>
-        <p className="text-muted-foreground mb-6">
+        <p className="text-center text-muted-foreground mb-6">
           Mensagens recebidas neste navegador, da mais recente à mais antiga.
         </p>
         {items === null ? (
